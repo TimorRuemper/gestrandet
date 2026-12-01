@@ -22,7 +22,7 @@ import { updAudio } from './render/audio.js';
 import { depthAt, waterLevel, canSwimTo, raftCanGo, landNear, hint, REEF_E } from './game/swim.js';
 import { eOf } from './world/terrain.js';
 import { SD, structs, ghostMat } from './game/structures.js';
-import { player, crabs, torchM } from './game/player.js';
+import { player, crabs, torchM, growHair } from './game/player.js';
 import { reachOf, faceTo } from './input/controls.js';
 import { keys } from './input/controls.js';
 import { camT, camHit } from './input/camera.js';
@@ -68,7 +68,7 @@ if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
   G.ctxRaft=!!(G.raft&&!G.act&&landNear(pp));
   G.ctxBrush=!G.act&&!G.placing&&!G.raft?near(pp.x,pp.z,2.6,e=>e.t==='brush'&&e.res.dense>0).sort((a,b)=>dist(a,pp)-dist(b,pp))[0]:null;
   const cb=$('#ctx');if(G.ctxRaft){cb.hidden=false;if(cb.dataset.m!=='raft'){cb.dataset.m='raft';cb.textContent='Vom Floß absteigen'}}else if(G.ctxBrush){cb.hidden=false;const m=S.inv.steinbeil?5:8;if(cb.dataset.m!==String(m)){cb.dataset.m=m;cb.textContent='Dickicht durchschlagen · '+m+' min'}}else cb.hidden=true;
-  tHud-=dt;if(tHud<=0){tHud=.2;hud()}}}
+  tHud-=dt;if(tHud<=0){tHud=.2;hud();growHair((S.t-480)/1440)}}}
 if(G.placing){const def=SD[G.placing.t],dd=def.r+1.6,f=player.rotation.y,x=pp.x+Math.sin(f)*dd,z=pp.z+Math.cos(f)*dd;G.placing.x=x;G.placing.z=z;G.placing.g.position.set(x,def.water===2?.05:H(x,z),z);G.placing.g.rotation.y=G.placing.rot;const why=placeOK(def,x,z);if(why!==G.placing.why){G.placing.why=why;ghostMat.color.setHex(why?0xff5a4a:0x9fd36b,THREE.LinearSRGBColorSpace);$('#pl-ok').disabled=!!why;$('#pl-why').textContent=why||'Passt. Mit Laufen verschiebst du den Platz.'}}
 if(S&&!S.dead&&!G.paused){updFauna(dt,now);if(lastCharge){clearCharge();S.health=Math.max(1,S.health-10);injure(1);toast('Das Wildschwein rammt dich und reißt dich von den Beinen.')}}
 for(const c of crabs){const show=c.res.alive>0&&Math.hypot(c.x-pp.x,c.z-pp.z)<90;c.g.visible=show;if(show){const t=now*.0004+c.x;const x=c.x+Math.sin(t)*1.8,z=c.z+Math.cos(t*1.3)*1.3;if(H(x,z)>.1){c.g.position.set(x,H(x,z),z);c.g.rotation.y=t*2}}}
