@@ -134,7 +134,7 @@ CONTENT        PASS · neue Texte deutsch, im Ton des Spiels; Grammatikfehler im
 UI             PASS · Zielauswahl und Ton-Schalter nutzen die bestehenden Knöpfe (.spd, .btn) · point of view: bestehend, surface kept
 DESIGN SYSTEM  PASS · keine neuen Komponenten
 ACCESSIBILITY  FAIL · Zoomsperre im Viewport weiter offen (Altbefund); neue Auswahl als radiogroup mit aria-checked, Ton-Schalter mit aria-pressed
-RESPONSIVE     NOT VERIFIED · Startbildschirm mit Zielauswahl nur bei 800x600 im Panel angesehen, nicht bei 390x844
+RESPONSIVE     PASS · Startbildschirm mit Zielauswahl bei 390x844 (headless) und 800x600 (Panel) geprüft
 EDGE CASES     PASS · alte Spielstände ohne Haltbarkeit, Schwimmen mit zu viel Gepäck, Riffgrenze, kein Ufer beim Absteigen, Floß beim Laden, Signalfeuer brennt aus, Schiff ohne Signal, WebAudio fehlt
 CODE QUALITY   PASS · Build, 13 Tests, Lint; Spiellogik in Phase 3 nur teilweise unit-getestet (Haltbarkeit), Rest per Skript im Browser
 VISUAL QA      NOT VERIFIED · Panel-Screenshots (Sturm, Signalfeuer, Wildschwein, Schwimmen, Startbildschirm); kein iPhone
