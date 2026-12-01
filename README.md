@@ -2,6 +2,8 @@
 
 Survival-Spiel auf einer Vulkaninsel im Browser. Vite, three.js 0.187, WebGPU mit automatischem WebGL-2-Fallback, alle Shader in TSL.
 
+Spielen: https://timorruemper.github.io/gestrandet/
+
 - `CLAUDE.md`: Projektbeschreibung, Entscheidungen, Roadmap. Zuerst lesen.
 - `docs/ARCHITEKTUR.md`: Aufbau des Projekts und Regeln (Farben, Licht, Compute, Spielstände).
 - `docs/SYSTEME.md`: Ressourcen, Gegenstände, Rezepte, Bauten.

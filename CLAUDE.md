@@ -2,7 +2,7 @@
 
 Realistisches 3D-Survival-Spiel im Browser. Eine kleine Vulkaninsel im Pazifik, ein Messer, sonst nichts. Ziel: so lange wie möglich überleben. Hardcore-Survival im Stil von Green Hell, The Long Dark, The Forest, aber kleiner, detaillierter und mit kleinteiligem Basteln.
 
-Das Spiel ist ein Vite-Projekt mit three.js 0.187, `WebGPURenderer` (automatischer WebGL-2-Fallback) und TSL-Shadern (Phase 1 der Roadmap, Stand 1.12.2026). Aufbau und Regeln: `docs/ARCHITEKTUR.md`. Der alte Einzeldatei-Prototyp (three.js r128) liegt als Referenz in `prototype/`; `npm test` prüft, dass die Weltgenerierung identisch bleibt.
+Das Spiel ist ein Vite-Projekt mit three.js 0.187, `WebGPURenderer` (automatischer WebGL-2-Fallback) und TSL-Shadern (Phase 1 der Roadmap, Stand 1.12.2026). Aufbau und Regeln: `docs/ARCHITEKTUR.md`. Öffentlich unter https://timorruemper.github.io/gestrandet/ (Repo https://github.com/TimorRuemper/gestrandet, jeder Push auf `main` veröffentlicht neu). Der alte Einzeldatei-Prototyp (three.js r128) liegt als Referenz in `prototype/`; `npm test` prüft, dass die Weltgenerierung identisch bleibt.
 
 ## Arbeitsweise mit dem Owner (Timor)
 
@@ -72,7 +72,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 
 ## Roadmap
 
-### Phase 1: Projekt aufsetzen und auf WebGPU portieren (umgesetzt 1.12.2026, Hosting und iPhone-Test offen)
+### Phase 1: Projekt aufsetzen und auf WebGPU portieren (umgesetzt 1.12.2026, iPhone-Test offen)
 1. Vite-Projekt, aktuelles three.js über npm, `WebGPURenderer` mit automatischem WebGL-2-Fallback.
 2. Code in Module aufteilen (Vorschlag in `docs/ARCHITEKTUR.md`). Spiellogik möglichst unverändert übernehmen.
 3. Alle eigenen Shader auf TSL umschreiben: Wasser, Gelände-Splatting, Vegetation (Wind), Gras, Ferngelände.
