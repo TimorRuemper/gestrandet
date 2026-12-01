@@ -98,3 +98,12 @@ button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 @keyframes rin{from{opacity:0;transform:scale(.85)}}
 .rhead{animation-name:rinh}@keyframes rinh{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.ropt,.rhead{animation:none}}
+
+/* Antippbare Materialangaben (woher bekomme ich das?) */
+.reqb{background:none;border:1px dashed var(--line);border-radius:6px;padding:3px 7px;min-height:30px;font-size:13px;color:inherit;cursor:help}
+.reqb.no{color:#ff9d93;border-color:rgba(255,157,147,.4)}.reqb.yes{color:var(--ok)}
+.reqb:active{background:rgba(241,230,207,.08)}
+
+/* Meldungen immer über Blättern und Kreisen */
+#toasts{z-index:20}
+.row small.src{color:var(--ink);background:rgba(241,230,207,.06);border-left:2px solid var(--ember);border-radius:4px;padding:4px 7px;margin-top:5px}
