@@ -6,6 +6,7 @@ import { SD, structs, done, refreshStruct, removeStruct } from './structures.js'
 import { underRoof, infect, injure } from './simulate.js';
 import { markDirty } from '../render/chunks.js';
 import { toast } from '../ui/hud.js';
+import { SPEC, throwSpear, butchered } from './fauna.js';
 import { closeSheet, openStore, fmt1 } from '../ui/sheets.js';
 
 
@@ -49,6 +50,9 @@ spring:e=>['Klares Wasser direkt aus dem Fels. Sicher zu trinken.',[EA(e,'Trinke
 stream:e=>['Fließendes Süßwasser. Abkochen ist sicherer.',[EA(e,'Aus dem Bach trinken',5,{fn:()=>{S.water=Math.min(100,S.water+25);infect(.08,'Das Bachwasser')}}),...fillRows(e,'raw'),SPEARF(e,.2)]],
 lake:e=>['Brackwasser im alten Krater. Salzig, nicht trinkbar.',[EA(e,'Probieren',2,{fn:()=>{S.water=Math.max(0,S.water-2)},msg:'Salzig. Davon wird der Durst nur schlimmer.'})]],
 sea:e=>['Flache Lagune hinter dem Riff.',[SPEARF(e,.25)]],
+pig:a=>['Scheu und kräftig. Ein angeschossenes Schwein greift manchmal an.',[EA(a,'Speer werfen',2,{need:()=>spear()>0&&!a.dead,why:'Du brauchst einen Speer (Werken: Holzspeer schnitzen).',fn:()=>toast(throwSpear(a,spear()))})]],
+fowl:a=>['Flink und wachsam, flattert bei Gefahr davon.',[EA(a,'Speer werfen',2,{need:()=>spear()>0&&!a.dead,why:'Du brauchst einen Speer (Werken: Holzspeer schnitzen).',fn:()=>toast(throwSpear(a,spear()))})]],
+carcass:a=>[a.k==='pig'?'Ein erlegtes Wildschwein. Fleisch verdirbt in der Hitze schnell: garen oder räuchern.':'Ein erlegtes Wildhuhn.',[EA(a,'Zerlegen',SPEC[a.k].butcher,{need:()=>!a.gone,why:'Schon zerlegt.',give:SPEC[a.k].meat,fn:()=>butchered(a)})]],
 crab:e=>['Schnell und wachsam.',[EA(e,'Krabbe fangen',30,{use:'alive',chance:.5,give:{krabbe:1},fail:'Die Krabbe verschwindet in einem Loch.'})]]
 };
 export function structActs(s){const def=SD[s.t],L=[];const st=def.stages[s.stage];

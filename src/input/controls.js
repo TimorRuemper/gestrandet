@@ -9,6 +9,7 @@ import { streamMesh, lake, sea } from '../render/water.js';
 import { S, G, ENV, ppos, dist } from '../game/state.js';
 import { SD, structs } from '../game/structures.js';
 import { player, crabs } from '../game/player.js';
+import { animals } from '../game/fauna.js';
 import { EA } from '../game/actions.js';
 import { closeSheet, openObj } from '../ui/sheets.js';
 import { cancelPlace } from '../ui/place.js';
@@ -21,7 +22,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function entFromHit(h){const r=h.object.userData.ranges,vi=h.faceIndex*3;let lo=0,hi=r.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(vi<r[m][0])hi=m-1;else if(vi>=r[m][1])lo=m+1;else return r[m][2]}return null}
 export function pick(cx,cy){const rc=canvas.getBoundingClientRect();ndc.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,camera);const pp=player.position;let best=null,bd=1e9;
 const sh=ray.intersectObjects(structs.map(s=>s.g),true).find(h=>h.object.visible&&h.object.parent.visible);if(sh){let o=sh.object;while(!o.userData.obj)o=o.parent;best={obj:o.userData.obj};bd=sh.distance}
-const ch=ray.intersectObjects(crabs.filter(c=>c.g.visible).map(c=>c.g),true)[0];if(ch&&ch.distance<bd){let o=ch.object;while(!o.userData.obj)o=o.parent;best={obj:o.userData.obj};bd=ch.distance}
+const ch=ray.intersectObjects([...crabs.filter(c=>c.g.visible),...animals.filter(a=>a.g.visible&&!a.gone)].map(c=>c.g),true)[0];if(ch&&ch.distance<bd){let o=ch.object;while(!o.userData.obj)o=o.parent;best={obj:o.userData.obj};bd=ch.distance}
 const near_=[...chunks.values()].filter(c=>Math.hypot(c.cxm-pp.x,c.czm-pp.z)<130);
 for(const h of ray.intersectObjects(near_.filter(c=>c.vm).map(c=>c.vm),false)){if(h.distance>=bd)break;const e=entFromHit(h);if(!e)continue;if(h.point.y-e.y>(ET[e.t].ph||4.5))continue;best={obj:e};bd=h.distance;break}
 const th=ray.intersectObjects(near_.filter(c=>c.tm).map(c=>c.tm),false)[0],wh=ray.intersectObjects([streamMesh,lake,sea],false)[0];
@@ -30,7 +31,7 @@ if(gh&&gh.distance<bd){if(gh===wh){const t=wh.object===streamMesh?'stream':wh.ob
  const sm=near(th.point.x,th.point.z,1.7,e=>ET[e.t].small&&ET[e.t].pick!==false&&(e.t!=='cocog'||e.res.cnt>0)&&(e.t!=='drift'||e.res.wood>0)).sort((a,b)=>dist(a,th.point)-dist(b,th.point))[0];if(sm)return{obj:sm};return{x:th.point.x,z:th.point.z}}
 return best}
 export function reachOf(o){return(o.parts?SD[o.t].r:ET[o.t].r)+.7}
-export function goTo(o){const p=ppos();let tx=o.x,tz=o.z;if(o.t==='crab'&&o.g){tx=o.g.position.x;tz=o.g.position.z}const d=Math.hypot(p.x-tx,p.z-tz)||1,reach=reachOf(o);if(d<=reach+.4){faceTo(tx,tz);openObj(o);return}G.moveTo={x:tx+(p.x-tx)/d*reach,z:tz+(p.z-tz)/d*reach};G.pending=o}
+export function goTo(o){const p=ppos();let tx=o.x,tz=o.z;if((o.mobile||o.t==='crab')&&o.g){tx=o.g.position.x;tz=o.g.position.z}const d=Math.hypot(p.x-tx,p.z-tz)||1,reach=reachOf(o);if(d<=reach+.4){faceTo(tx,tz);openObj(o);return}G.moveTo={x:tx+(p.x-tx)/d*reach,z:tz+(p.z-tz)/d*reach};G.pending=o}
 export function faceTo(x,z){player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z)}
 const ptrs=new Map();let pinch0=0,downAt=null;
 canvas.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1)downAt={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);downAt=null}});

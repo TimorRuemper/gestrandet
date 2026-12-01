@@ -29,6 +29,8 @@ export const eFrom = oc => oc.a.mul(.6).add(.8);
 export const uSpecDir = uniform(new THREE.Vector3(0, 1, 0)), uSpecCol = uniform(new THREE.Color(1, 1, 1));
 // Stärke der Kaustiken auf dem Grund (Sonnenstand, Bewölkung, Regen).
 export const uCaustic = uniform(1);
+// Sturmstärke 0 … 1 (Hauptschleife, weich überblendet): höhere Wellen, Schaumkronen.
+export const uStorm = uniform(0);
 
 // Dünung: Kämme laufen von außen aufs Riff zu. Wellenlänge 0,04 in e (gut 20 m an der Küste), Periode 9 s.
 // Winkelterm und großräumiges Rauschen verbiegen die Kämme, damit sie nicht exakt parallel zur Küste laufen

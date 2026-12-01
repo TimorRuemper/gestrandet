@@ -3,7 +3,8 @@
 // G hält Sitzungswerte, die mehrere Module ändern (laufende Arbeit, Pause, Kamera, Laufziel).
 import { store } from '../core/util.js';
 import { SPD } from '../config.js';
-import { IT } from './items.js';
+import { IT, lifeOf } from './items.js';
+import { addFresh, takeFresh } from './fresh.js';
 import { player } from './player.js';
 import { SPAWN } from '../world/generate.js';
 
@@ -14,10 +15,10 @@ export const ENV = { wade: false, brush: false, run: false, shade: false };
 export const SPEEDS=[[1,'Echtzeit','1 Spieltag dauert 24 Stunden'],[6,'6-fach','1 Spieltag dauert 4 Stunden'],[12,'12-fach','1 Spieltag dauert 2 Stunden'],[30,'30-fach','1 Spieltag dauert 48 Minuten']];
 // Karte: aufgedeckte Felder (Fog of War), und welche Objekte der Spieler verändert hat (nur die werden gespeichert).
 export const MAPN=150,MAPW=1200;export const explored=new Uint8Array(MAPN*MAPN),modSet=new Set();
-export function freshState(){return{t:8*60,food:70,water:55,energy:85,health:100,temp:36.4,wet:80,ill:0,fever:0,wound:0,cleaned:false,torch:0,inv:{messer:1},rain:false,rainUntil:0,cloudy:false,px:SPAWN.x,pz:SPAWN.z,warn:{}}}
+export function freshState(mode='endlos'){return{t:8*60,food:70,water:55,energy:85,health:100,temp:36.4,wet:80,ill:0,fever:0,wound:0,cleaned:false,torch:0,inv:{messer:1},rain:false,rainUntil:0,cloudy:false,px:SPAWN.x,pz:SPAWN.z,warn:{},fresh:{},mode,storm:{ph:0,t0:0,t1:0}}}
 export const have=req=>Object.entries(req||{}).every(([k,v])=>(S.inv[k]||0)>=v);
-export const take=req=>{for(const[k,v]of Object.entries(req||{})){if(v<=0)continue;S.inv[k]-=v;if(S.inv[k]<=0)delete S.inv[k]}};
-export const give=(k,n=1)=>{S.inv[k]=(S.inv[k]||0)+n};
+export const take=req=>{for(const[k,v]of Object.entries(req||{})){if(v<=0)continue;S.inv[k]-=v;takeFresh(S.fresh,k,v);if(S.inv[k]<=0)delete S.inv[k]}};
+export const give=(k,n=1)=>{S.inv[k]=(S.inv[k]||0)+n;addFresh(S.fresh,k,n,S.t,lifeOf(k))};
 export const wt=()=>Object.entries(S.inv).reduce((a,[k,n])=>a+(IT[k]?IT[k].w*n:0),0),cap=()=>15+(S.inv.korb?10:0);
 export const hourOf=t=>(t%1440)/60,dayOf=t=>Math.floor(t/1440)+1;
 export const fmtT=t=>{const m=Math.floor(t%1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};

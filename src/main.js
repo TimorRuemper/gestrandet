@@ -17,6 +17,7 @@ import { ET } from './world/types.js';
 import { S, G, ENV, explored, give } from './game/state.js';
 import { structs, makeStruct } from './game/structures.js';
 import { initPlayer, makeCrabs, player } from './game/player.js';
+import { initFauna, animals } from './game/fauna.js';
 import { simulate, fmtDur } from './game/simulate.js';
 import { newGame, saveGame, loadGame } from './game/save.js';
 import { camT } from './input/camera.js';
@@ -37,7 +38,7 @@ const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)
   $('#gpu').textContent = 'Grafikschnittstelle: ' + (isWebGPU ? 'WebGPU' : 'WebGL 2 (WebGPU hier nicht verfügbar)');
   L.textContent = 'Texturen werden gemalt …'; await tick(); buildTextures(); initMaterials(); initPlayer();
   L.textContent = 'Pflanzen wachsen …'; await tick(); buildTemplates();
-  L.textContent = 'Der Dschungel wächst …'; await tick(); generate(); indexEntities(); makeCrabs();
+  L.textContent = 'Der Dschungel wächst …'; await tick(); generate(); indexEntities(); makeCrabs(); initFauna();
   L.textContent = 'Die Karte wird gezeichnet …'; await tick(); renderMapBase();
   L.textContent = 'Meer und Himmel …'; await tick(); buildFar(); buildWater(); buildSky(); buildGrass(); buildRain(); setupPost(); resize();
   addEventListener('resize', resize);
@@ -56,6 +57,6 @@ const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)
   window.__g = {
     TPL, snap: () => camT.copy(player.position), updChunks, buildChunk, chunkOf, ENV, explore: () => explored.fill(1), camera, E, ET, rebuildAll, openMap,
     setView: (y, p, z) => { G.yaw = y; G.pitch = p; G.zoom = z }, structs, chunks, player, makeStruct, openObj, simulate, give, newGame, saveGame, loadGame, SPAWN, H,
-    get S() { return S }, get act() { return G.act }, G, pick, renderer, scene, get composer() { return pipeline }, backend: isWebGPU ? 'WebGPU' : 'WebGL2'
+    get S() { return S }, get act() { return G.act }, G, pick, renderer, scene, get composer() { return pipeline }, backend: isWebGPU ? 'WebGPU' : 'WebGL2', animals
   };
 })();

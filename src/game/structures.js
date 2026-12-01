@@ -48,7 +48,7 @@ fishtrap(P,s){mm(P[1],new THREE.ConeGeometry(.38,1.3,9,1,true),SMAT.basket,0,.35
 };
 export const structs=[];
 export function buildParts(t,g,s){const def=SD[t],P=[];for(let i=0;i<=def.stages.length;i++){const p=new THREE.Group();g.add(p);P.push(p)}const r=def.r*.75;for(const[x,z]of[[-r,-r],[r,-r],[-r,r],[r,r]])stk(P[0],.5,x,.2,z,0,0,0,.03,SMAT.mat);STB[t](P,s);return P}
-export function makeStruct(d){const s={t:d.t,x:d.x,z:d.z,rot:d.rot||0,stage:d.stage||0,fuel:d.fuel||0,burning:!!d.burning,caught:!!d.caught,water:d.water||0,fish:d.fish||0,inv:d.inv||{}};const g=new THREE.Group();g.position.set(s.x,H(s.x,s.z),s.z);g.rotation.y=s.rot;g.userData.obj=s;s.g=g;s.parts=buildParts(s.t,g,s);scene.add(g);structs.push(s);refreshStruct(s);return s}
+export function makeStruct(d){const s={t:d.t,x:d.x,z:d.z,rot:d.rot||0,stage:d.stage||0,fuel:d.fuel||0,burning:!!d.burning,caught:!!d.caught,water:d.water||0,fish:d.fish||0,inv:d.inv||{},fresh:d.fresh||{}};const g=new THREE.Group();g.position.set(s.x,H(s.x,s.z),s.z);g.rotation.y=s.rot;g.userData.obj=s;s.g=g;s.parts=buildParts(s.t,g,s);scene.add(g);structs.push(s);refreshStruct(s);return s}
 export function refreshStruct(s){s.parts.forEach((p,i)=>p.visible=i===0?s.stage===0:i<=s.stage);if(s.flame)s.flame.visible=!!s.burning;if(s.ratM)s.ratM.visible=!!s.caught;if(s.fishM)s.fishM.children.forEach((f,i)=>f.visible=i<s.fish);if(s.wd)s.wd.position.y=.05+Math.min(1,s.water/8)*.32}
 export function removeStruct(s){scene.remove(s.g);structs.splice(structs.indexOf(s),1)}
 export const done=s=>s.stage>=SD[s.t].stages.length;

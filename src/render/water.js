@@ -11,7 +11,7 @@ import { QS, quality } from '../config.js';
 import { H, LAKE_Y, RIM, VX, VZ, STREAM } from '../world/terrain.js';
 import { scene, T0 } from './renderer.js';
 import { TX } from './textures.js';
-import { oceanTex, oceanAt, eFrom, uSpecDir, uSpecCol, swellPhase, swash, SWASH_H, SWELL_K } from './ocean.js';
+import { oceanTex, oceanAt, eFrom, uSpecDir, uSpecCol, uStorm, swellPhase, swash, SWASH_H, SWELL_K } from './ocean.js';
 
 export let sea, lake, streamMesh, waveCompute;
 export const WU = { uHor: uniform(new THREE.Color(.6, .7, .8)), uZen: uniform(new THREE.Color(.2, .4, .7)), uLight: uniform(1) };
@@ -52,11 +52,11 @@ const waveAt = uvIn => {
 // Form des Meeres an einer Stelle. Gilt für Vertex (Höhe) und Pixel (Neigung der Dünung).
 // Lagune ruhig, außerhalb des Riffs volle Wellen; die Dünung steilt am Riff auf (shoal) und ist dahinter verbraucht.
 function seaShape(q, e, depth) {
-  const ampBase = mix(.35, 1.8, smoothstep(1.07, 1.14, e)).mul(smoothstep(.3, 3, depth));
+  const ampBase = mix(.35, 1.8, smoothstep(1.07, 1.14, e)).mul(smoothstep(.3, 3, depth)).mul(uStorm.mul(1.3).add(1));
   const ph = swellPhase(e, q), c = cos(ph).mul(.5).add(.5);
   const outer = smoothstep(1.105, 1.125, e);
   const shoal = exp(e.sub(1.124).div(.014).pow(2).negate());
-  const swellAmp = outer.mul(shoal.mul(.55).add(.3)).add(float(1).sub(outer).mul(.05));
+  const swellAmp = outer.mul(shoal.mul(.55).add(.3)).add(float(1).sub(outer).mul(.05)).mul(uStorm.mul(.9).add(1));
   return { ampBase, ph, c, swellAmp };
 }
 
@@ -136,7 +136,8 @@ function seaMat() {
   const sw = swash(e, q).div(SWASH_H);
   const edge = smoothstep(.7, .05, depth).mul(sw.mul(.6).add(.4)).mul(smoothstep(.95, .99, e));
   foam = foam.add(smoothstep(float(1).sub(edge), float(1.2).sub(edge), P).mul(edge)).add(smoothstep(.25, 0, depth).mul(.35).mul(step(.95, e)));
-  foam = clamp(foam.add(fn.sub(.85).max(0).mul(reef)), 0, 1);
+  // Im Sturm Schaumkronen auf dem ganzen Wasser.
+  foam = clamp(foam.add(fn.sub(.85).max(0).mul(reef)).add(smoothstep(.7, .93, fn).mul(uStorm).mul(.75)), 0, 1);
   col = mix(col, vec3(1.25, 1.28, 1.3).mul(WU.uLight), foam.mul(.9));
 
   const al = mix(.12, .96, smoothstep(0, 8, depth));

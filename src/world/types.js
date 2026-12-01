@@ -28,6 +28,8 @@ export const ET = {
   spring: { n: 'Quelle', r: 1.4, small: 1, res: {} },
   crab: { n: 'Krabbe', r: .5, res: { alive: [1, 1] } },
   grass: { pick: false, lod: -1, res: {} }, reed: { pick: false, res: {} }, pebbles: { pick: false, res: {} },
+  // Tiere (Phase 3, nicht in E): r ist hier die Wurfweite, bis zu der die Figur herangeht.
+  pig: { n: 'Wildschwein', r: 9.3, res: {} }, fowl: { n: 'Wildhuhn', r: 8, res: {} }, carcass: { n: 'Erlegtes Tier', r: 1.2, res: {} },
   stream: { n: 'Bach', r: 2.5 }, lake: { n: 'Kratersee', r: 3 }, sea: { n: 'Lagune', r: 5 }
 };
 export const blkR = e => { const b = ET[e.t].blk; if (!b) return 0; if (e.t === 'sapling' && !e.res.pole) return 0; if (e.t === 'bamboo' && !e.res.stalk) return 0; return b * e.s };
