@@ -7,6 +7,7 @@ import { underRoof, infect, injure } from './simulate.js';
 import { markDirty } from '../render/chunks.js';
 import { toast } from '../ui/hud.js';
 import { SPEC, throwSpear, butchered } from './fauna.js';
+import { mountRaft, dismountRaft, landNear } from './swim.js';
 import { closeSheet, openStore, fmt1 } from '../ui/sheets.js';
 
 
@@ -49,7 +50,7 @@ clay:e=>['Feuchter, zäher Lehm am Bachufer.',[EA(e,'Lehm graben',30,{use:'clay'
 spring:e=>['Klares Wasser direkt aus dem Fels. Sicher zu trinken.',[EA(e,'Trinken',5,{fn:()=>{S.water=Math.min(100,S.water+25)},msg:'Kalt und klar.'}),...fillRows(e,'clean')]],
 stream:e=>['Fließendes Süßwasser. Abkochen ist sicherer.',[EA(e,'Aus dem Bach trinken',5,{fn:()=>{S.water=Math.min(100,S.water+25);infect(.08,'Das Bachwasser')}}),...fillRows(e,'raw'),SPEARF(e,.2)]],
 lake:e=>['Brackwasser im alten Krater. Salzig, nicht trinkbar.',[EA(e,'Probieren',2,{fn:()=>{S.water=Math.max(0,S.water-2)},msg:'Salzig. Davon wird der Durst nur schlimmer.'})]],
-sea:e=>['Flache Lagune hinter dem Riff.',[SPEARF(e,.25)]],
+sea:e=>[G.raft?'Vom Floß aus erreichst du die tieferen Stellen mit mehr Fisch.':'Flache Lagune hinter dem Riff.',[SPEARF(e,G.raft?.35:.25)]],
 pig:a=>['Scheu und kräftig. Ein angeschossenes Schwein greift manchmal an.',[EA(a,'Speer werfen',2,{need:()=>spear()>0&&!a.dead,why:'Du brauchst einen Speer (Werken: Holzspeer schnitzen).',fn:()=>toast(throwSpear(a,spear()))})]],
 fowl:a=>['Flink und wachsam, flattert bei Gefahr davon.',[EA(a,'Speer werfen',2,{need:()=>spear()>0&&!a.dead,why:'Du brauchst einen Speer (Werken: Holzspeer schnitzen).',fn:()=>toast(throwSpear(a,spear()))})]],
 carcass:a=>[a.k==='pig'?'Ein erlegtes Wildschwein. Fleisch verdirbt in der Hitze schnell: garen oder räuchern.':'Ein erlegtes Wildhuhn.',[EA(a,'Zerlegen',SPEC[a.k].butcher,{need:()=>!a.gone,why:'Schon zerlegt.',give:SPEC[a.k].meat,fn:()=>butchered(a)})]],
@@ -68,6 +69,11 @@ if(done(s)){
  if(s.t==='rack'){const hot=structs.some(f=>f.t==='fire'&&f.burning&&dist(f,s)<4);info=hot?'Das Feuer daneben brennt. Bereit zum Räuchern.':'Braucht ein brennendes Feuer in höchstens 4 m Abstand.';for(const k in IT)if(IT[k].smoke&&S.inv[k])L.push(EA(s,IT[k].n.replace(', roh','')+' räuchern',180,{req:{[k]:1},need:()=>structs.some(f=>f.t==='fire'&&f.burning&&dist(f,s)<4),why:'Kein Feuer in der Nähe',give:{[IT[k].smoke]:1}}))}
  if(s.t==='rain'){info='Gesammelt: '+s.water+' Portionen sauberes Wasser';for(const[id,n]of CONT)if(S.inv[id])L.push(EA(s,n+' füllen',3,{req:{[id]:1},need:()=>s.water>0,why:'Noch leer. Warte auf Regen.',give:{[id+'_sauber']:1},fn:()=>{s.water--;refreshStruct(s)}}));if(s.water>0)L.push(EA(s,'Direkt trinken',3,{fn:()=>{s.water--;S.water=Math.min(100,S.water+25);refreshStruct(s)}}))}
  if(s.t==='trap'){L.push(s.caught?EA(s,'Beute nehmen, neu spannen',10,{give:{ratte:1},fn:()=>{s.caught=false;refreshStruct(s)}}):EA(s,'Falle prüfen',5,{msg:'Noch nichts. Die Schlinge sitzt.'}));L.push(EA(s,'Falle abbauen',15,{fn:()=>removeStruct(s),give:{schnur:1,pflock:2,biegeast:1}}))}
+ if(s.t==='signal'){if(s.burning){info='Das Signalfeuer brennt noch etwa '+fmt1(s.fuel/60)+' Std. Dichter weißer Rauch steigt auf.';L.push(EA(s,'Grüne Wedel nachlegen',10,{req:{palmwedel:2},fn:()=>{s.fuel=Math.min(300,s.fuel+60)}}))}
+  else{info=S.mode==='rettung'?'Bereit. Entzünde es, wenn ein Schiff am Horizont auftaucht: es brennt nur etwa drei Stunden.':'Bereit.';
+   L.push(EA(s,'Mit der Fackel entzünden',3,{need:()=>S.torch>0,why:'Du brauchst eine brennende Fackel (an einem Feuer anzünden).',fn:()=>{s.burning=true;s.fuel=180;refreshStruct(s)},msg:'Das Signalfeuer lodert auf, weißer Rauch steigt in den Himmel.'}));
+   L.push(EA(s,'Mit dem Feuerbohrer entzünden',45,{req:{zunder:1},need:()=>S.inv.feuerbohrer>0,why:'Du brauchst einen Feuerbohrer',chance:()=>S.rain?.06:.5,fail:S.rain?'Im Regen bekommst du keine Glut hin.':'Rauch, aber keine Glut. Versuch es nochmal.',fn:()=>{s.burning=true;s.fuel=180;refreshStruct(s)},msg:'Das Signalfeuer lodert auf, weißer Rauch steigt in den Himmel.'}))}}
+ if(s.t==='raft'){if(G.raft===s){info='Du sitzt auf dem Floß. Absteigen geht am Ufer.';L.push({label:'Absteigen',ok:!!landNear(),why:'Kein Ufer in Reichweite',btn:'Absteigen',run:()=>{closeSheet();dismountRaft()}})}else{info='Bereit. Paddeln geht bis zum Riff.';L.push({label:'Floß besteigen',sub:'Fischen in tieferem Wasser, an der Küste entlang',ok:!G.raft,btn:'Einsteigen',run:()=>{closeSheet();mountRaft(s)}})}}
  if(s.t==='fishtrap'){info='Fische in der Reuse: '+s.fish;if(s.fish)L.push(EA(s,'Reuse leeren',10,{fn:()=>{give('fisch',s.fish);toast('+'+s.fish+' Fisch');s.fish=0;refreshStruct(s)}}))}
  if(s.t==='hut'||s.t==='leanto'||s.t==='bed')info=def.d}
 if(s.stage>0&&!done(s))info='Bauabschnitt '+s.stage+' von '+def.stages.length+' geschafft. '+def.d;

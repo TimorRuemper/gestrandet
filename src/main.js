@@ -18,6 +18,7 @@ import { S, G, ENV, explored, give } from './game/state.js';
 import { structs, makeStruct } from './game/structures.js';
 import { initPlayer, makeCrabs, player } from './game/player.js';
 import { initFauna, animals } from './game/fauna.js';
+import { initShip } from './game/rescue.js';
 import { simulate, fmtDur } from './game/simulate.js';
 import { newGame, saveGame, loadGame } from './game/save.js';
 import { camT } from './input/camera.js';
@@ -25,7 +26,8 @@ import { pick } from './input/controls.js';
 import { openObj } from './ui/sheets.js';
 import { renderMapBase, openMap } from './ui/map.js';
 import './ui/pause.js';
-import { frame } from './loop.js';
+import { frame, setOnLightning } from './loop.js';
+import { thunder } from './render/audio.js';
 
 const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
@@ -38,7 +40,7 @@ const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)
   $('#gpu').textContent = 'Grafikschnittstelle: ' + (isWebGPU ? 'WebGPU' : 'WebGL 2 (WebGPU hier nicht verfügbar)');
   L.textContent = 'Texturen werden gemalt …'; await tick(); buildTextures(); initMaterials(); initPlayer();
   L.textContent = 'Pflanzen wachsen …'; await tick(); buildTemplates();
-  L.textContent = 'Der Dschungel wächst …'; await tick(); generate(); indexEntities(); makeCrabs(); initFauna();
+  L.textContent = 'Der Dschungel wächst …'; await tick(); generate(); indexEntities(); makeCrabs(); initFauna(); initShip();
   L.textContent = 'Die Karte wird gezeichnet …'; await tick(); renderMapBase();
   L.textContent = 'Meer und Himmel …'; await tick(); buildFar(); buildWater(); buildSky(); buildGrass(); buildRain(); setupPost(); resize();
   addEventListener('resize', resize);
@@ -51,6 +53,7 @@ const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)
   L.remove();
   const hs = !!store.get(SAVE), best = +store.get(BEST) || 0;
   $('#go-load').hidden = !hs; $('#best').textContent = best ? 'Bester Lauf: ' + fmtDur(best) : '';
+  setOnLightning(thunder);
   renderer.setAnimationLoop(frame);
   if (store.get(AUTO) && hs) { store.del(AUTO); loadGame() } else { store.del(AUTO); $('#intro').hidden = false }
   // Debug-Zugriff für Tests (tools/shot.mjs) und die Konsole.

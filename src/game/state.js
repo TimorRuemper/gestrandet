@@ -2,16 +2,17 @@
 // S ist der speicherbare Zustand (Werte, Inventar, Zeit). Andere Module lesen S als Live-Binding, gesetzt wird nur über setS.
 // G hält Sitzungswerte, die mehrere Module ändern (laufende Arbeit, Pause, Kamera, Laufziel).
 import { store } from '../core/util.js';
-import { SPD } from '../config.js';
+import { SPD, MODEK } from '../config.js';
 import { IT, lifeOf } from './items.js';
 import { addFresh, takeFresh } from './fresh.js';
 import { player } from './player.js';
 import { SPAWN } from '../world/generate.js';
 
+export const modePref = () => store.get(MODEK) === 'rettung' ? 'rettung' : 'endlos';
 export let S = null;
 export const setS = v => { S = v };
-export const G = { act: null, paused: false, speed: +store.get(SPD) || 1, cause: '', moveTo: null, pending: null, placing: null, ctxBrush: null, yaw: 0, pitch: .45, zoom: 1 };
-export const ENV = { wade: false, brush: false, run: false, shade: false };
+export const G = { act: null, paused: false, speed: +store.get(SPD) || 1, cause: '', moveTo: null, pending: null, placing: null, ctxBrush: null, raft: null, ctxRaft: false, yaw: 0, pitch: .45, zoom: 1 };
+export const ENV = { wade: false, swim: false, brush: false, run: false, shade: false };
 export const SPEEDS=[[1,'Echtzeit','1 Spieltag dauert 24 Stunden'],[6,'6-fach','1 Spieltag dauert 4 Stunden'],[12,'12-fach','1 Spieltag dauert 2 Stunden'],[30,'30-fach','1 Spieltag dauert 48 Minuten']];
 // Karte: aufgedeckte Felder (Fog of War), und welche Objekte der Spieler verändert hat (nur die werden gespeichert).
 export const MAPN=150,MAPW=1200;export const explored=new Uint8Array(MAPN*MAPN),modSet=new Set();

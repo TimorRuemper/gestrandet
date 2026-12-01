@@ -2,6 +2,7 @@ import { store } from './core/util.js';
 
 // Speicher-Schlüssel wie im Prototyp, damit alte Spielstände weiter laden.
 export const SAVE = 'gestrandet_save_v2', BEST = 'gestrandet_best_v2', SPD = 'gestrandet_speed_v2', QK = 'gestrandet_quality_v1', AUTO = 'gestrandet_autoload';
+export const RESC = 'gestrandet_rescue_v1', MODEK = 'gestrandet_mode_v1';
 export const ACT_SPEED = 12, SLEEP_SPEED = 120;
 
 // Grafikstufen. pr: Pixeldichte, sh: Schattenauflösung, br: Sichtweite der Chunks,

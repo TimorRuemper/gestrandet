@@ -14,7 +14,7 @@ import { player } from './player.js';
 
 // Werte je Art. flee: Fluchtabstand beim Gehen, fleeRun beim Rennen der Figur. zone: wo die Art lebt.
 export const SPEC = {
-  pig: { n: 'Wildschwein', count: 14, walk: 1.1, run: 4.4, flee: 8, fleeRun: 15, hp: 2, meat: { fleisch: 4 }, butcher: 60, charge: .35, zone: i => i.h > 6 && i.h < 95 && i.e < .86 && i.vd > RIM * 1.05 },
+  pig: { n: 'Wildschwein', count: 14, walk: 1.1, run: 4.4, flee: 7, fleeRun: 15, hp: 2, meat: { fleisch: 4 }, butcher: 60, charge: .35, zone: i => i.h > 6 && i.h < 95 && i.e < .86 && i.vd > RIM * 1.05 },
   fowl: { n: 'Wildhuhn', count: 18, walk: .7, run: 3.6, flee: 6, fleeRun: 12, hp: 1, meat: { huhn: 1 }, butcher: 20, charge: 0, zone: i => i.h > 2 && i.h < 60 && i.e > .78 && i.e < .93 }
 };
 export const animals = [];
@@ -77,12 +77,13 @@ export function initFauna() {
 // Speerwurf: Trefferchance nach Speer, Abstand und ob das Tier rennt. Gibt eine Meldung zurück.
 export function throwSpear(a, spearLevel) {
   const pp = player.position, d = Math.hypot(a.x - pp.x, a.z - pp.z);
-  const base = spearLevel > 1 ? .55 : .4, chance = base * clamp(1.45 - d / 10, .25, 1.2) * (a.state === 'flee' || a.state === 'charge' ? .6 : 1) * (a.k === 'fowl' ? .75 : 1);
+  const base = spearLevel > 1 ? .62 : .48, chance = base * clamp(1.6 - d / 12, .25, 1.2) * (a.state === 'flee' || a.state === 'charge' ? .6 : 1) * (a.k === 'fowl' ? .75 : 1);
   const hit = Math.random() < chance;
   flights.push({ from: new THREE.Vector3(pp.x, pp.y + 1.5, pp.z), to: hit ? new THREE.Vector3(a.x, H(a.x, a.z) + .4, a.z) : new THREE.Vector3(a.x + (Math.random() - .5) * 3, H(a.x, a.z), a.z + (Math.random() - .5) * 3), t: 0 });
   if (!hit) { a.state = 'flee'; a.timer = 4; return d > 12 ? 'Zu weit. Der Speer fällt ins Gras.' : 'Daneben. Das Tier springt davon.' }
+  // Ein Treffer erlegt meist sofort; sonst ist das Tier verwundet und der nächste Treffer reicht.
   a.hp--;
-  if (a.hp <= 0) { kill(a); return a.k === 'pig' ? 'Treffer! Das Wildschwein bricht zusammen.' : 'Treffer! Das Huhn rührt sich nicht mehr.' }
+  if (a.hp <= 0 || Math.random() < .65) { kill(a); return a.k === 'pig' ? 'Treffer! Das Wildschwein bricht zusammen.' : 'Treffer! Das Huhn rührt sich nicht mehr.' }
   if (Math.random() < SPEC[a.k].charge) { a.state = 'charge'; a.timer = 6; return 'Getroffen, aber das Schwein dreht um und stürmt auf dich zu!' }
   a.state = 'flee'; a.timer = 8; return 'Getroffen! Das Tier flieht verwundet.';
 }

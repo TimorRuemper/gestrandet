@@ -10,6 +10,7 @@ import { S, G, ENV, ppos, dist } from '../game/state.js';
 import { SD, structs } from '../game/structures.js';
 import { player, crabs } from '../game/player.js';
 import { animals } from '../game/fauna.js';
+import { dismountRaft } from '../game/swim.js';
 import { EA } from '../game/actions.js';
 import { closeSheet, openObj } from '../ui/sheets.js';
 import { cancelPlace } from '../ui/place.js';
@@ -42,6 +43,6 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();G.zoom=clamp(G.zoom*(e.de
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==='q')G.yaw+=.3;if(k==='e')G.yaw-=.3;if(k==='r')G.pitch=clamp(G.pitch+.1,.3,1.3);if(k==='f')G.pitch=clamp(G.pitch-.1,.12,1.3);if(k==='escape'){closeSheet();$('#map').hidden=true;cancelPlace()}if(k==='p'&&S&&!S.dead)setPause(!G.paused);if(k==='m'&&S&&!S.dead&&!G.paused){if($('#map').hidden)openMap();else $('#map').hidden=true}if(k==='shift'){ENV.run=true;$('#run').classList.add('on')}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(k==='shift'){ENV.run=false;$('#run').classList.remove('on')}});
 $('#z-in').onclick=()=>G.zoom=clamp(G.zoom*.85,.35,2.6);$('#z-out').onclick=()=>G.zoom=clamp(G.zoom*1.18,.35,2.6);$('#r-l').onclick=()=>G.yaw+=Math.PI/4;$('#r-r').onclick=()=>G.yaw-=Math.PI/4;
-$('#ctx').onclick=()=>{if(G.ctxBrush&&!G.act)EA(G.ctxBrush,'Dickicht durchschlagen',8,{use:'dense',give:{ast:1},fast:['steinbeil',.6],wound:.02,msg:'Du schlägst dir einen Weg frei.'}).run()};
+$('#ctx').onclick=()=>{if(G.ctxRaft&&!G.act){dismountRaft();return}if(G.ctxBrush&&!G.act)EA(G.ctxBrush,'Dickicht durchschlagen',8,{use:'dense',give:{ast:1},fast:['steinbeil',.6],wound:.02,msg:'Du schlägst dir einen Weg frei.'}).run()};
 
 

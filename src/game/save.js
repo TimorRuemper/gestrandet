@@ -2,13 +2,14 @@
 // Neu: wn (Anzahl der Inselobjekte) im Stand. Ändert sich die Weltgenerierung je, lehnt loadGame unpassende Stände ab,
 // statt Ressourcen an falsche Objekte zu hängen.
 import { $, store } from '../core/util.js';
-import { SAVE, BEST } from '../config.js';
+import { SAVE, BEST, RESC } from '../config.js';
 import { H } from '../world/terrain.js';
 import { E, SPAWN } from '../world/generate.js';
 import { ET } from '../world/types.js';
-import { S, setS, G, modSet, explored, freshState } from './state.js';
+import { S, setS, G, modSet, explored, freshState, modePref } from './state.js';
 import { lifeOf } from './items.js';
 import { syncFresh } from './fresh.js';
+import { mountRaft, raftIndex } from './swim.js';
 import { structs, makeStruct, removeStruct } from './structures.js';
 import { player } from './player.js';
 import { updBest, fmtDur, survived } from './simulate.js';
@@ -20,10 +21,10 @@ import { cancelPlace } from '../ui/place.js';
 
 const b64=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
 const unb64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
-export function saveGame(silent){if(!S||S.dead)return;S.px=player.position.x;S.pz=player.position.z;const data={v:2,wn:E.length,S,mod:[...modSet].map(i=>[i,E[i].res]),st:structs.map(s=>({t:s.t,x:s.x,z:s.z,rot:s.rot,stage:s.stage,fuel:s.fuel,burning:s.burning,caught:s.caught,water:s.water,fish:s.fish,inv:s.inv,fresh:s.fresh})),ex:b64(explored)};const ok=store.set(SAVE,JSON.stringify(data));if(silent==='q')return ok;if(!silent)toast(ok?'Gespeichert.':'Speichern ist in diesem Browser nicht möglich.');else if(ok)toast('Der Morgen dämmert. Automatisch gespeichert.');return ok}
-export function resetWorld(){while(structs.length)removeStruct(structs[0]);for(const i of modSet){const e=E[i];for(const k in ET[e.t].res)e.res[k]=ET[e.t].res[k][0]}modSet.clear();explored.fill(0)}
-export function loadGame(){let d;try{d=JSON.parse(store.get(SAVE))}catch(e){/* kaputter Stand: wird direkt darunter als "kein Spielstand" gemeldet */}if(!d||!d.S){toast('Kein Spielstand gefunden.');return false}if(d.wn&&d.wn!==E.length){toast('Dieser Spielstand gehört zu einer anderen Version der Insel und kann nicht geladen werden.');return false}resetWorld();setS(d.S);S.warn=S.warn||{};S.fresh=S.fresh||{};S.mode=S.mode||'endlos';S.storm=S.storm||{ph:0,t0:0,t1:0};syncFresh(S.fresh,S.inv,S.t,lifeOf);for(const[i,r]of d.mod||[])if(E[i]){E[i].res=r;modSet.add(i)}(d.st||[]).forEach(makeStruct);try{if(d.ex){const a=unb64(d.ex);if(a.length===explored.length)explored.set(a)}}catch(e){/* Karte bleibt dann verdeckt, der Stand lädt trotzdem */}player.position.set(S.px,H(S.px,S.pz),S.pz);camT.copy(player.position);rebuildAll();startGame();toast('Spielstand geladen.');return true}
-export function newGame(){resetWorld();setS(freshState());player.position.set(S.px,H(S.px,S.pz),S.pz);player.rotation.y=Math.atan2(-SPAWN.x,-SPAWN.z);camT.copy(player.position);G.yaw=Math.atan2(SPAWN.x,SPAWN.z);rebuildAll();startGame();toast('Du wachst am Strand auf. Durchnässt, mit nichts als einem Messer.')}
+export function saveGame(silent){if(!S||S.dead)return;S.raftAt=raftIndex();S.px=player.position.x;S.pz=player.position.z;const data={v:2,wn:E.length,S,mod:[...modSet].map(i=>[i,E[i].res]),st:structs.map(s=>({t:s.t,x:s.x,z:s.z,rot:s.rot,stage:s.stage,fuel:s.fuel,burning:s.burning,caught:s.caught,water:s.water,fish:s.fish,inv:s.inv,fresh:s.fresh})),ex:b64(explored)};const ok=store.set(SAVE,JSON.stringify(data));if(silent==='q')return ok;if(!silent)toast(ok?'Gespeichert.':'Speichern ist in diesem Browser nicht möglich.');else if(ok)toast('Der Morgen dämmert. Automatisch gespeichert.');return ok}
+export function resetWorld(){G.raft=null;while(structs.length)removeStruct(structs[0]);for(const i of modSet){const e=E[i];for(const k in ET[e.t].res)e.res[k]=ET[e.t].res[k][0]}modSet.clear();explored.fill(0)}
+export function loadGame(){let d;try{d=JSON.parse(store.get(SAVE))}catch(e){/* kaputter Stand: wird direkt darunter als "kein Spielstand" gemeldet */}if(!d||!d.S){toast('Kein Spielstand gefunden.');return false}if(d.wn&&d.wn!==E.length){toast('Dieser Spielstand gehört zu einer anderen Version der Insel und kann nicht geladen werden.');return false}resetWorld();setS(d.S);S.warn=S.warn||{};S.fresh=S.fresh||{};S.mode=S.mode||'endlos';S.storm=S.storm||{ph:0,t0:0,t1:0};syncFresh(S.fresh,S.inv,S.t,lifeOf);for(const[i,r]of d.mod||[])if(E[i]){E[i].res=r;modSet.add(i)}(d.st||[]).forEach(makeStruct);try{if(d.ex){const a=unb64(d.ex);if(a.length===explored.length)explored.set(a)}}catch(e){/* Karte bleibt dann verdeckt, der Stand lädt trotzdem */}player.position.set(S.px,H(S.px,S.pz),S.pz);if(S.raftAt>=0&&structs[S.raftAt]&&structs[S.raftAt].t==='raft')mountRaft(structs[S.raftAt]);camT.copy(player.position);rebuildAll();startGame();toast('Spielstand geladen.');return true}
+export function newGame(){resetWorld();setS(freshState(modePref()));player.position.set(S.px,H(S.px,S.pz),S.pz);player.rotation.y=Math.atan2(-SPAWN.x,-SPAWN.z);camT.copy(player.position);G.yaw=Math.atan2(SPAWN.x,SPAWN.z);rebuildAll();startGame();toast('Du wachst am Strand auf. Durchnässt, mit nichts als einem Messer.')}
 export function startGame(){document.body.classList.remove('pre');G.paused=false;G.act=null;$('#act').hidden=true;$('#intro').hidden=true;$('#over').hidden=true;$('#pause').hidden=true;$('#pz').textContent='II';closeSheet();cancelPlace();G.moveTo=null;G.pending=null}
 export function gameOver(){S.dead=true;G.act=null;$('#act').hidden=true;closeSheet();cancelPlace();updBest();store.del(SAVE);$('#ov-t').textContent=G.cause;$('#ov-p').textContent='Du hast '+fmtDur(survived())+' auf der Insel überlebt.';$('#ov-b').textContent='Bester Lauf: '+fmtDur(+store.get(BEST)||0);$('#over').hidden=false}
 
@@ -52,3 +53,7 @@ export function importSave() {
   };
   inp.click();
 }
+
+// Rettungs-Modus gewonnen: Stand löschen wie beim Tod, schnellste Rettung merken.
+export function winGame(){S.dead=true;G.act=null;$('#act').hidden=true;closeSheet();cancelPlace();store.del(SAVE);const b=+store.get(RESC)||0;if(!b||survived()<b)store.set(RESC,String(survived()));
+$('#ov-t').textContent='Gerettet';$('#ov-p').textContent='Die Besatzung hat den Rauch deines Signalfeuers gesehen, ein Beiboot holt dich vom Strand. Du warst '+fmtDur(survived())+' auf der Insel.';$('#ov-b').textContent='Schnellste Rettung: '+fmtDur(+store.get(RESC));$('#over').hidden=false}

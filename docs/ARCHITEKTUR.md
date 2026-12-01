@@ -56,6 +56,7 @@ src/
     sky.js                SkyMesh, PMREM-Umgebungslicht, Wolken, Sterne                             (06)
     grass.js              Gras per Compute                                                          (06)
     rain.js               Regen                                                                     (17)
+    audio.js              Ton per WebAudio, prozedural (Phase 3)
   game/
     state.js              S (Spielstand), G (Sitzung), Inventar-Helfer                              (10)
     simulate.js           Werte, Temperatur, Krankheiten, Wetter, Nachwachsen                       (10)
@@ -64,6 +65,10 @@ src/
     player.js             Figur, Silhouette, Krabben                                                (08)
     actions.js            Aktionen an Objekten und Bauten                                           (11)
     save.js               Speichern, Laden, neues Spiel, Spielende                                  (15)
+    fresh.js              verderbliche Nahrung (Phase 3, getestet)
+    fauna.js              Tiere und Jagd (Phase 3, nicht in E, nicht gespeichert)
+    swim.js               Schwimmen und Floß (Phase 3)
+    rescue.js             Rettungs-Modus, Schiffe (Phase 3)
   ui/                     hud.js, sheets.js, place.js, map.js, pause.js                             (12–15)
   input/                  controls.js (Zeiger, Tastatur, Picking), camera.js (Kamera-Kollision)     (16, 18)
 tests/world.test.js       Weltgenerierung identisch mit dem Prototyp (node --test)

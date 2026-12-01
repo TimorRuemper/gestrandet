@@ -87,7 +87,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 3. Stimmung: Farbkorrektur, Höhennebel, Sonnenglitzern, eventuell Godrays.
 4. Echte CC0-Assets prüfen (Poly Haven, Quaternius, Kenney), mit Lizenzangabe.
 
-### Phase 3: Spiel
+### Phase 3: Spiel (umgesetzt 1.12.2026, Werte in `docs/SYSTEME.md`; Ton prozedural, ElevenLabs-Klänge noch nicht genutzt)
 Tiere und Jagd, verderbliche Nahrung, Stürme, Schwimmen und Floß, Sound (Timor hat ElevenLabs), Rettungs-Modus mit Signalfeuer.
 
 ## Testen

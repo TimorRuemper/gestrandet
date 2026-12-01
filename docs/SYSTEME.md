@@ -67,3 +67,47 @@ Schnur aus Fasern (3, 40 min), aus Bast (2, 25 min), aus Kokosfasern (3, 45 min)
 ## Schlaf
 
 Erholung pro Stunde: Boden 8, unter Dach 11, auf Lager 14. Aufwachen bei Unterkühlung, kritischer Gesundheit oder Verdursten.
+
+## Phase 3 (Stand 1.12.2026)
+
+Alle Werte sind Spielannahmen und lassen sich zentral ändern (Fundort jeweils in Klammern).
+
+### Verderbliche Nahrung (`game/items.js` LIFE, `game/fresh.js`)
+
+| Gegenstand | Haltbarkeit |
+|---|---|
+| Fisch, Krabbe, Ratte, Wildschwein, Huhn, roh | 10 bis 12 Std. |
+| Muschel, roh | 8 Std. |
+| dasselbe gegart | 24 bis 30 Std. |
+| Vogelei roh / gekocht | 4 Tage / 36 Std. |
+| Banane / Pandanusfrucht | 4 / 5 Tage |
+| Trockenfisch, Trockenfleisch (Räuchergestell) | 10 Tage |
+
+Gegessen und verarbeitet wird immer das älteste Stück. Verfall wird stündlich geprüft, auch in der Vorratsablage. Kokosnüsse, Wasser und Werkstoffe verderben nicht.
+
+### Stürme (`game/simulate.js` stormHour)
+
+Etwa alle sieben Tage (0,6 % pro Stunde, nie am ersten Tag). Zwei bis drei Stunden Vorwarnung, dann vier bis acht Stunden Sturm: Starkregen (Nässe dreimal so schnell), Lufttemperatur minus 5,5 °C, Energieverbrauch draußen mal 1,3, Feuer im Freien brennen sechsmal so schnell herunter, Unterstände verlieren mit 12 % pro Stunde das Dach (Pfahlhütte hält), Regenfänger sammeln schneller, unter Palmen 4 % pro Stunde Verletzung durch fallende Nüsse. Schwimmen im Sturm schadet.
+
+### Tiere und Jagd (`game/fauna.js` SPEC)
+
+| Tier | Anzahl | Lebensraum | Ertrag | Zerlegen |
+|---|---|---|---|---|
+| Wildschwein | 14 | Regenwald | 4 Wildschweinfleisch | 60 min |
+| Wildhuhn | 18 | Waldrand | 1 Huhn | 20 min |
+
+Tiere fliehen, wenn die Figur näher als 7 m (Schwein) bzw. 6 m (Huhn) kommt, beim Rennen schon ab 15 bzw. 12 m. Speerwurf aus bis etwa 10 m: Grundchance 48 % (Holzspeer) bzw. 62 % (Obsidianspeer), sinkt mit Abstand, bei fliehenden Tieren mal 0,6, bei Hühnern mal 0,75. Ein Treffer erlegt meist sofort, sonst ist das Tier verwundet; ein verwundetes Schwein greift mit 35 % an (Verletzung, minus 10 Gesundheit). Erlegte Tiere kommen nach zwei Tagen an anderer Stelle wieder. Tiere werden nicht gespeichert.
+
+### Schwimmen und Floß (`game/swim.js`)
+
+Schwimmen in Wasser über 1,1 m Tiefe: 0,8 m/s, Verbrauch mal 2,4, Körper kühlt (minus 2,5 °C), Fackel erlischt. Hineinschwimmen nur mit höchstens 8 kg Gepäck und genug Energie. Hinter das Riff geht es nicht (Strömung). Bei leerer Energie oder im Sturm: Schaden, Todesursache „Ertrunken“.
+
+Floß: Bau im Flachwasser (30 cm bis 2,5 m), 10 Bambusrohre, 8 Lianen, 1 Stange. Paddeln 1,9 m/s (Rennen 2,6), nur auf dem Wasser und nicht über das Riff. Absteigen am Ufer über den Knopf „Vom Floß absteigen“, das Floß bleibt dort liegen. Speerfischen vom Floß: 35 % statt 25 %.
+
+### Rettungs-Modus (`game/rescue.js`)
+
+Spielziel auf dem Startbildschirm: „Überleben“ (wie bisher) oder „Gerettet werden“. Nur im Rettungs-Modus gibt es das Signalfeuer (16 Äste, 3 Stangen, dann 6 Palmwedel, 6 Farnwedel). Es brennt etwa drei Stunden mit weißem Rauch, danach muss der Holzstoß neu gebaut werden. Tagsüber (7 bis 16 Uhr, nicht im Sturm) taucht mit 4,5 % pro Stunde ein Schiff am Horizont auf und bleibt zweieinhalb Stunden. Brennt in dieser Zeit ein Signalfeuer, wirst du pro Stunde mit 55 % gerettet (am Strand oder über 60 m Höhe; im Wald nur 22 %). Nachts reicht notfalls ein Lagerfeuer am Strand (5 %). Gerettet: Stand wird gelöscht, schnellste Rettung bleibt.
+
+### Ton (`render/audio.js`)
+
+Prozedural per WebAudio, ohne Dateien: Brandung im Takt der Strandbrandung, Riffrauschen, Wind (stärker in der Höhe und im Sturm), Regen, Feuerknistern, Vögel tagsüber unter Bäumen, Grillen nachts, Donner nach Blitzen. Startet mit dem ersten Klick, pausiert mit dem Spiel, Schalter „Ton an/aus“ im Pausenmenü.

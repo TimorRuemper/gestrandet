@@ -100,3 +100,44 @@ FINAL          FAIL
 ```
 
 FINAL bleibt wegen der übernommenen Zoomsperre auf FAIL (Altbefund aus dem Prototyp, wartet auf deine Entscheidung).
+
+---
+
+# Bericht Phase 3 (1.12.2026): Spiel
+
+Werte und Regeln: `docs/SYSTEME.md`, Abschnitt Phase 3.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm test` | 13/13 (6 Welt, 7 verderbliche Nahrung) |
+| Build, Lint auf undefinierte Bezeichner | sauber (4 ungenutzte Variablen aus dem Prototyp) |
+| WebGPU (Panel, echte GPU) und WebGL 2 (headless), auch im Sturm | keine Fehler |
+| Floß: einsteigen, paddeln, am Ufer absteigen, Floß bleibt liegen | funktioniert (Panel, per Skript) |
+| Schwimmen: ins tiefe Wasser, liegende Haltung, Anzeige „Schwimmst“ | funktioniert |
+| Jagd: Speerwurf, Angriff, Erlegen, Zerlegen, Fleisch mit Verfallszeit | funktioniert (5 Würfe bis zum Erlegen im Test) |
+| Rettung: Ziel wählen, Signalfeuer, Schiff, Entzünden, Rettung, Stand gelöscht | funktioniert |
+| Ton: Start beim Klick, Pause, Schalter gespeichert, keine Konsolenfehler | technisch geprüft, nicht angehört |
+
+Nicht geprüft: iPhone, wie sich Jagd und Schwimmen mit echter Steuerung anfühlen, Langzeitbalance (Hunger gegen Jagdertrag, Sturmhäufigkeit). Nicht mit Nutzern getestet.
+
+| # | Befund | Vorher | Nachher |
+|---|---|---|---|
+| 1 ✓ | Jagd zu schwer (6 Fehlwürfe in Folge) | Tier floh in Wurfweite, zwei Treffer nötig | Flucht erst unter 7 m, höhere Grundchance, Treffer erlegt meist sofort |
+| 2 ✓ | Sturm zu hell | Belichtung glich das Dämmerlicht aus | Belichtung entkoppelt, Sonne und Umgebungslicht gedämpft |
+| 3 ✓ | Siegtext grammatisch falsch („Nach 0 Tage“) | | umformuliert |
+| 4 ? | Ton mit echten Aufnahmen (ElevenLabs-Klänge) | prozedural | Vorschlag; kostet Credits, nur nach Freigabe |
+
+```
+PRODUCT        PASS · Phase-3-Punkte der Roadmap gebaut, Spielwerte als Annahmen dokumentiert (docs/SYSTEME.md) · evidence None (Spielwerte sind Designentscheidungen) · rationale 1 line, annotations none · modules read capabilities/build.md, knowledge/frontend.md, required not read none
+UX             PASS · neue Abläufe (Jagd, Floß, Rettung) haben Auslöser, Fortschritt (Arbeitsbalken), Ergebnis- und Fehlermeldungen · pricing: no pricing
+CONTENT        PASS · neue Texte deutsch, im Ton des Spiels; Grammatikfehler im Siegtext behoben · open rules on screen none
+UI             PASS · Zielauswahl und Ton-Schalter nutzen die bestehenden Knöpfe (.spd, .btn) · point of view: bestehend, surface kept
+DESIGN SYSTEM  PASS · keine neuen Komponenten
+ACCESSIBILITY  FAIL · Zoomsperre im Viewport weiter offen (Altbefund); neue Auswahl als radiogroup mit aria-checked, Ton-Schalter mit aria-pressed
+RESPONSIVE     NOT VERIFIED · Startbildschirm mit Zielauswahl nur bei 800x600 im Panel angesehen, nicht bei 390x844
+EDGE CASES     PASS · alte Spielstände ohne Haltbarkeit, Schwimmen mit zu viel Gepäck, Riffgrenze, kein Ufer beim Absteigen, Floß beim Laden, Signalfeuer brennt aus, Schiff ohne Signal, WebAudio fehlt
+CODE QUALITY   PASS · Build, 13 Tests, Lint; Spiellogik in Phase 3 nur teilweise unit-getestet (Haltbarkeit), Rest per Skript im Browser
+VISUAL QA      NOT VERIFIED · Panel-Screenshots (Sturm, Signalfeuer, Wildschwein, Schwimmen, Startbildschirm); kein iPhone
+UNSLOP         PASS · keine neuen Effekte ohne Spielfunktion
+FINAL          FAIL
+```
