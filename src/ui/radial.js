@@ -5,7 +5,7 @@ import * as THREE from 'three/webgpu';
 import { $ } from '../core/util.js';
 import { camera } from '../render/renderer.js';
 import { highlight, clearHighlight } from '../render/select.js';
-import { IT } from '../game/items.js';
+import { IT, SOURCE } from '../game/items.js';
 import { S } from '../game/state.js';
 import { toast } from './hud.js';
 
@@ -30,7 +30,7 @@ export function closeRadial() {
   cur = null; rows = []; box.hidden = true; box.innerHTML = ''; clearHighlight();
 }
 
-const missing = r => Object.entries(r.req || {}).filter(([k, n]) => (S.inv[k] || 0) < n).map(([k, n]) => `${IT[k].n} ${S.inv[k] || 0}/${n}`).join(', ');
+const missing = r => Object.entries(r.req || {}).filter(([k, n]) => (S.inv[k] || 0) < n).map(([k, n]) => `${IT[k].n} ${S.inv[k] || 0}/${n}` + (SOURCE[k] ? ` (${SOURCE[k]})` : '')).join(', ');
 box.addEventListener('click', e => {
   if (e.target.closest('.rclose')) { closeRadial(); return }
   const b = e.target.closest('.ropt'); if (!b) return;

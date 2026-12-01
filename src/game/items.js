@@ -12,6 +12,7 @@ export const RECIPES=[
 {n:'Seil schlagen',min:30,req:{schnur:3},out:{seil:1},d:'Drei Schnüre verdrillt, hält Bauholz'},{n:'Pflock schnitzen',min:15,req:{ast:1},out:{pflock:1}},
 {n:'Zunder aus Kokosfasern',min:10,req:{kokosfaser:2},out:{zunder:1}},{n:'Zunder aus Pflanzenfasern',min:15,req:{fasern:2},out:{zunder:1}},
 {n:'Feuerbohrer bauen',min:45,req:{ast:2,schnur:1},out:{feuerbohrer:1},d:'Bogen spannen, Spindel glätten'},{n:'Fackel binden',min:15,req:{ast:1,kokosfaser:2},out:{fackel:1},d:'Brennt etwa anderthalb Stunden'},
+{n:'Stange aus Ästen binden',min:40,req:{ast:4,schnur:1},out:{stange:1},d:'Notlösung, ein gekappter Jungbaum ist schneller'},{n:'Stange aus Bambus binden',min:20,req:{bambus:2,liane:1},out:{stange:1}},
 {n:'Holzspeer schnitzen',min:60,req:{stange:1},out:{speer:1},d:'Spitze im Feuer härten'},{n:'Obsidianspeer bauen',min:50,req:{stange:1,obsidian:1,schnur:1},out:{obsidianspeer:1},d:'Trifft deutlich besser'},
 {n:'Steinbeil bauen',min:70,req:{ast:1,steinklinge:1,seil:1},out:{steinbeil:1},d:'Fällt Jungbäume, schneidet Bambus schneller'},
 {n:'Bambusgefäß schneiden',min:20,req:{bambus:1},out:{bambusgefaess:1},d:'Hält Wasser, geht direkt ins Feuer'},{n:'Tontopf formen',min:40,req:{lehm:3},out:{topf_roh:1},d:'Danach im Feuer brennen'},
@@ -23,3 +24,6 @@ export const RECIPES=[
 const LIFE={banane:96,pandanusfrucht:120,ei:96,ei_g:36,muschel:8,muschel_g:24,krabbe:12,krabbe_g:30,ratte:10,ratte_g:30,fleisch:10,fleisch_g:30,huhn:10,huhn_g:30,fisch:10,fisch_g:30,trockenfisch:240,trockenfleisch:240};
 for(const k in LIFE)IT[k].life=LIFE[k];
 export const lifeOf=k=>IT[k]&&IT[k].life;
+
+// Woher Material kommt: Hinweis, wenn beim Bauen oder Werken etwas fehlt.
+export const SOURCE={stange:'Jungbaum kappen (Regenwald) oder Werken',ast:'Bäume, Gebüsch, Treibholz',biegeast:'Strandeibisch, Strandgebüsch',bambus:'Bambushain am Bach',liane:'Lianen im Regenwald',schnur:'Werken aus Fasern, Bast oder Kokosfasern',seil:'Werken aus 3 Schnüren',fasern:'Faserpflanze',rindenbast:'Strandeibisch',kokosfaser:'Kokosnuss öffnen (Tasche)',palmwedel:'Kokospalme',pandanusblatt:'Schraubenbaum',bananenblatt:'Wilde Banane',farnwedel:'Farn',stein:'Felsen',steinklinge:'Basaltsäulen am Vulkan',obsidian:'Obsidianader am Kraterrand',lehm:'Lehmufer am Bach',pflock:'Werken aus einem Ast',zunder:'Werken aus Fasern',matte:'Werken aus Pandanusblättern'};

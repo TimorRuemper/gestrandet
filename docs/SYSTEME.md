@@ -47,7 +47,7 @@ Nahrung: Kokosnuss (öffnen: +18 Wasser, +10 Nahrung, Schale, 2 Kokosfasern), Ba
 
 ## Rezepte (Werken, Messer immer vorhanden)
 
-Schnur aus Fasern (3, 40 min), aus Bast (2, 25 min), aus Kokosfasern (3, 45 min) · Seil (3 Schnur, 30 min) · Pflock · Zunder (Kokos- oder Pflanzenfasern) · Feuerbohrer (2 Äste, Schnur) · Fackel (Ast, 2 Kokosfasern) · Holzspeer (Stange) · Obsidianspeer (Stange, Obsidian, Schnur) · Steinbeil (Ast, Steinklinge, Seil) · Bambusgefäß · Tontopf formen (3 Lehm, danach brennen) · Tragekorb (4 Palmwedel) · Matte (6 Pandanusblätter).
+Stange aus Ästen (4 Äste, 1 Schnur, 40 min) oder aus Bambus (2 Rohre, 1 Liane, 20 min), seit 1.12.2026 · Schnur aus Fasern (3, 40 min), aus Bast (2, 25 min), aus Kokosfasern (3, 45 min) · Seil (3 Schnur, 30 min) · Pflock · Zunder (Kokos- oder Pflanzenfasern) · Feuerbohrer (2 Äste, Schnur) · Fackel (Ast, 2 Kokosfasern) · Holzspeer (Stange) · Obsidianspeer (Stange, Obsidian, Schnur) · Steinbeil (Ast, Steinklinge, Seil) · Bambusgefäß · Tontopf formen (3 Lehm, danach brennen) · Tragekorb (4 Palmwedel) · Matte (6 Pandanusblätter).
 
 ## Bauten (Platz abstecken mit Vorschau, dann Abschnitt für Abschnitt)
 

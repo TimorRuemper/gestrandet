@@ -3,7 +3,7 @@ import { $, store } from '../core/util.js';
 import { BEST, SAVE } from '../config.js';
 import { ET } from '../world/types.js';
 import { S, G, SPEEDS, have, take, give, wt, cap, hourOf } from '../game/state.js';
-import { IT, CONT, RECIPES, lifeOf } from '../game/items.js';
+import { IT, CONT, RECIPES, SOURCE, lifeOf } from '../game/items.js';
 import { takeFresh, putFresh, syncFresh, hoursLeft } from '../game/fresh.js';
 import { SD } from '../game/structures.js';
 import { ACTS, structActs, startAction } from '../game/actions.js';
@@ -20,7 +20,7 @@ export function closeSheet(){sheet.hidden=true;sheetFor=null;closeRadial()}
 $('#sh-x').onclick=closeSheet;sheet.addEventListener('pointerdown',e=>{if(e.target===sheet)closeSheet()});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const fmt1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
-const reqHtml=req=>Object.entries(req||{}).filter(([,v])=>v>0).map(([k,v])=>`<span class="${(S.inv[k]||0)>=v?'yes':'no'}">${esc(IT[k].n)} ${S.inv[k]||0}/${v}</span>`).join('');
+const reqHtml=req=>Object.entries(req||{}).filter(([,v])=>v>0).map(([k,v])=>{const ok=(S.inv[k]||0)>=v;return`<span class="${ok?'yes':'no'}"${!ok&&SOURCE[k]?` title="${esc(SOURCE[k])}"`:''}>${esc(IT[k].n)} ${S.inv[k]||0}/${v}${!ok&&SOURCE[k]?` · ${esc(SOURCE[k])}`:''}</span>`}).join('');
 export function openSheet(title,info,rows,key){closeRadial();sheetFor=key;$('#sh-t').textContent=title;$('#sh-i').textContent=info||'';rowFns=rows.map(r=>[r.run,r.run2]);
 shB.innerHTML=rows.length?rows.map((r,i)=>r.sec?`<div class="sec">${esc(r.sec)}</div>`:`<div class="row"><div><b>${esc(r.label)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}${r.req?`<div class="req">${reqHtml(r.req)}</div>`:''}${!r.ok&&r.why?`<small>${esc(r.why)}</small>`:''}</div><div class="bb">${r.run2?`<button class="btn sm" data-i="${i}" data-k="1" aria-label="${esc(r.lab2||'Weg')}">${esc(r.btn2||'−')}</button>`:''}${r.run||r.btn?`<button class="btn${r.ok?' pri':''}" data-i="${i}" data-k="0" ${r.ok?'':'disabled'}>${esc(r.btn||(r.min?r.min+' min':'Los'))}</button>`:''}</div></div>`).join(''):'<div class="empty">Hier gibt es gerade nichts zu tun.</div>';sheet.hidden=false}
 shB.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||b.disabled)return;const f=rowFns[+b.dataset.i][+b.dataset.k];if(f)f()});
@@ -36,7 +36,7 @@ for(const k of Object.keys(S.inv)){const it=IT[k],n=S.inv[k];let r={label:it.n+'
  if(k!=='messer'){r.run2=()=>{take({[k]:1});toast(it.n+' weggeworfen.');openInv()};r.lab2=it.n+' wegwerfen'}
  rows.push(r)}
 openSheet('Tasche','Last '+fmt1(wt())+' von '+cap()+' kg'+(S.torch?' · Fackel brennt noch '+Math.round(S.torch)+' min':''),rows,'inv')}
-export function openCraft(){openSheet('Werken','Mit dem Messer, Stück für Stück. Die Zeit wird dabei vorgespult.',RECIPES.map(c=>({label:c.n,sub:c.d,req:c.req,min:c.min,ok:have(c.req),run:()=>startAction(c.n,c.min,()=>{if(!have(c.req))return;take(c.req);for(const[k,v]of Object.entries(c.out))give(k,v);toast('Fertig: '+Object.keys(c.out).map(k=>IT[k].n).join(', '))})})),'craft')}
+export function openCraft(){openSheet('Werken','Mit dem Messer, Stück für Stück. Die Zeit wird dabei vorgespult. Stangen gibt es am schnellsten, wenn du einen Jungbaum im Regenwald kappst.',RECIPES.map(c=>({label:c.n,sub:c.d,req:c.req,min:c.min,ok:have(c.req),run:()=>startAction(c.n,c.min,()=>{if(!have(c.req))return;take(c.req);for(const[k,v]of Object.entries(c.out))give(k,v);toast('Fertig: '+Object.keys(c.out).map(k=>IT[k].n).join(', '))})})),'craft')}
 export function openBuild(){openSheet('Bauen','Erst den Platz abstecken, dann Abschnitt für Abschnitt bauen. Material brauchst du erst beim jeweiligen Abschnitt.',Object.entries(SD).filter(([t])=>t!=='signal'||S.mode==='rettung').map(([t,d])=>({label:d.n,sub:d.d+' · '+d.stages.length+(d.stages.length===1?' Abschnitt':' Abschnitte'),req:d.stages[0].req,ok:true,btn:'Platzieren',run:()=>startPlace(t)})),'build')}
 export function openSleep(){const h=hourOf(S.t),toM=h<6.5?(6.5-h)*60:(24-h+6.5)*60,where=bedHere()?'Auf deinem Lager, gut geschützt.':underRoof()?'Unter einem Dach, auf dem Boden.':'Unter freiem Himmel. Nachts wird es kühl, Regen macht dich nass.';
 const sl=(label,min)=>({label,sub:where,min:Math.round(min),btn:fmt1(min/60)+' Std.',ok:true,run:()=>startAction(label,min,()=>toast('Du wachst auf.'),'sleep')});openSheet('Schlafen','Schlaf stellt Energie wieder her. Hunger und Durst laufen langsamer weiter.',[sl('Zwei Stunden ruhen',120),sl('Bis zum Morgen schlafen',Math.max(60,toM))],'sleep')}
