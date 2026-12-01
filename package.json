@@ -1,0 +1,24 @@
+{
+  "name": "gestrandet",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Gestrandet: realistisches Survival-Spiel im Browser (three.js, WebGPU mit WebGL-2-Fallback)",
+  "scripts": {
+    "dev": "vite",
+    "dev:lan": "vite --host",
+    "dev:https": "vite --host --mode https",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "node --test tests/",
+    "shot": "node tools/shot.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "2.3.0",
+    "playwright": "1.65.1",
+    "vite": "8.4.0"
+  }
+}

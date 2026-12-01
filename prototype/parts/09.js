@@ -1,0 +1,19 @@
+/* ================= Gegenstände, Rezepte ================= */
+const IT={messer:{n:'Messer',w:.2},ast:{n:'Ast',w:.5},biegeast:{n:'Biegsamer Ast',w:.5},stange:{n:'Stange',w:3},bambus:{n:'Bambusrohr',w:1.5},fasern:{n:'Pflanzenfasern',w:.1},kokosfaser:{n:'Kokosfasern',w:.1},rindenbast:{n:'Rindenbast',w:.2},liane:{n:'Liane',w:.4},schnur:{n:'Schnur',w:.1},seil:{n:'Seil',w:.4},pflock:{n:'Pflock',w:.2},zunder:{n:'Zunder',w:.05},palmwedel:{n:'Palmwedel',w:.8},pandanusblatt:{n:'Pandanusblatt',w:.2},bananenblatt:{n:'Bananenblatt',w:.3},farnwedel:{n:'Farnwedel',w:.15},stein:{n:'Stein',w:1},steinklinge:{n:'Steinklinge',w:.3},obsidian:{n:'Obsidian',w:.4},lehm:{n:'Lehm',w:2},topf_roh:{n:'Ungebrannter Tontopf',w:1.6},matte:{n:'Geflochtene Matte',w:1.2},
+feuerbohrer:{n:'Feuerbohrer',w:.6},speer:{n:'Holzspeer',w:1.2},obsidianspeer:{n:'Obsidianspeer',w:1.3},steinbeil:{n:'Steinbeil',w:1.4},fackel:{n:'Fackel',w:.5},korb:{n:'Tragekorb',w:.6},
+kokosnuss:{n:'Kokosnuss',w:1.2},banane:{n:'Banane',w:.15,food:5,water:2},pandanusfrucht:{n:'Pandanusfrucht',w:.4,food:7,water:1},
+ei:{n:'Vogelei, roh',w:.06,food:6,risk:.15,cook:'ei_g'},ei_g:{n:'Vogelei, gekocht',w:.06,food:7},muschel:{n:'Muschel, roh',w:.1,food:5,risk:.25,cook:'muschel_g'},muschel_g:{n:'Muschel, gegart',w:.1,food:7},
+krabbe:{n:'Krabbe, roh',w:.3,food:9,risk:.35,cook:'krabbe_g'},krabbe_g:{n:'Krabbe, gegart',w:.3,food:13},ratte:{n:'Ratte, roh',w:.4,food:16,risk:.5,cook:'ratte_g',smoke:'trockenfleisch'},ratte_g:{n:'Ratte, gegart',w:.35,food:24},
+fisch:{n:'Fisch, roh',w:.6,food:18,risk:.3,cook:'fisch_g',smoke:'trockenfisch'},fisch_g:{n:'Fisch, gegart',w:.5,food:28},trockenfisch:{n:'Trockenfisch',w:.15,food:22},trockenfleisch:{n:'Trockenfleisch',w:.12,food:18}};
+const CONT=[['kokosschale','Kokosschale',.2,25,35],['bambusgefaess','Bambusgefäß',.6,35,25],['tontopf','Tontopf',1.2,50,25]];
+for(const[id,n,w,amt,bm]of CONT){IT[id]={n:n+', leer',w,cont:1};IT[id+'_roh']={n:n+' mit Rohwasser',w:w+amt/100,drink:amt,risk:.12,ret:id,boil:id+'_sauber',bm};IT[id+'_sauber']={n:n+' mit sauberem Wasser',w:w+amt/100,drink:amt,ret:id,clean:1}}
+const RECIPES=[
+{n:'Schnur aus Pflanzenfasern',min:40,req:{fasern:3},out:{schnur:1}},{n:'Schnur aus Rindenbast',min:25,req:{rindenbast:2},out:{schnur:1}},{n:'Schnur aus Kokosfasern',min:45,req:{kokosfaser:3},out:{schnur:1}},
+{n:'Seil schlagen',min:30,req:{schnur:3},out:{seil:1},d:'Drei Schnüre verdrillt, hält Bauholz'},{n:'Pflock schnitzen',min:15,req:{ast:1},out:{pflock:1}},
+{n:'Zunder aus Kokosfasern',min:10,req:{kokosfaser:2},out:{zunder:1}},{n:'Zunder aus Pflanzenfasern',min:15,req:{fasern:2},out:{zunder:1}},
+{n:'Feuerbohrer bauen',min:45,req:{ast:2,schnur:1},out:{feuerbohrer:1},d:'Bogen spannen, Spindel glätten'},{n:'Fackel binden',min:15,req:{ast:1,kokosfaser:2},out:{fackel:1},d:'Brennt etwa anderthalb Stunden'},
+{n:'Holzspeer schnitzen',min:60,req:{stange:1},out:{speer:1},d:'Spitze im Feuer härten'},{n:'Obsidianspeer bauen',min:50,req:{stange:1,obsidian:1,schnur:1},out:{obsidianspeer:1},d:'Trifft deutlich besser'},
+{n:'Steinbeil bauen',min:70,req:{ast:1,steinklinge:1,seil:1},out:{steinbeil:1},d:'Fällt Jungbäume, schneidet Bambus schneller'},
+{n:'Bambusgefäß schneiden',min:20,req:{bambus:1},out:{bambusgefaess:1},d:'Hält Wasser, geht direkt ins Feuer'},{n:'Tontopf formen',min:40,req:{lehm:3},out:{topf_roh:1},d:'Danach im Feuer brennen'},
+{n:'Tragekorb flechten',min:60,req:{palmwedel:4},out:{korb:1},d:'Plus 10 kg Tragkraft'},{n:'Matte flechten',min:90,req:{pandanusblatt:6},out:{matte:1}}];
+

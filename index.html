@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1622">
+<title>Gestrandet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+</head>
+<body class="pre">
+<div id="load">Die Insel taucht auf …</div>
+<canvas id="c"></canvas>
+<div class="top">
+  <div class="card clock"><b id="day">Tag 1</b><span id="time">08:00</span><span id="wx">Klar</span></div>
+  <div class="card bars">
+    <div class="bar" id="b-food"><span>Nahrung<b></b></span><i><em></em></i></div>
+    <div class="bar" id="b-water"><span>Wasser<b></b></span><i><em></em></i></div>
+    <div class="bar" id="b-energy"><span>Energie<b></b></span><i><em></em></i></div>
+    <div class="bar" id="b-health"><span>Gesundheit<b></b></span><i><em></em></i></div>
+  </div>
+  <div class="card env">
+    <div><small>Körper</small> <b id="temp">37,0 °C</b></div>
+    <div><small>Nässe</small> <b id="wet">0 %</b></div>
+    <div><small>Luft</small> <b id="air">26 °C</b></div>
+  </div>
+  <div id="chips"></div>
+</div>
+<div id="toasts"></div>
+<button class="btn" id="ctx" hidden></button>
+<div id="place" class="card" hidden><button class="btn pri" id="pl-ok">Hier abstecken</button><button class="btn" id="pl-rot">Drehen</button><button class="btn" id="pl-x">Abbrechen</button><small id="pl-why"></small></div>
+<div id="act" class="card" hidden><h3 id="act-t"></h3><p id="act-p"></p><i><em id="act-b"></em></i><button class="btn" id="act-x">Abbrechen</button></div>
+<div class="cam"><button class="btn" id="pz" aria-label="Pause">II</button><button class="btn" id="run" aria-label="Rennen umschalten">»</button><button class="btn" id="z-in" aria-label="Näher">+</button><button class="btn" id="z-out" aria-label="Weiter weg">−</button><button class="btn" id="r-l" aria-label="Kamera links drehen">⟲</button><button class="btn" id="r-r" aria-label="Kamera rechts drehen">⟳</button></div>
+<nav id="dock">
+  <button class="btn" data-p="inv">Tasche</button>
+  <button class="btn" data-p="craft">Werken</button>
+  <button class="btn" data-p="build">Bauen</button>
+  <button class="btn" data-p="map">Karte</button>
+  <button class="btn" data-p="sleep">Schlafen</button>
+  <button class="btn" data-p="menu">Menü</button>
+</nav>
+<div id="sheet" hidden><div class="sh"><header><h2 id="sh-t"></h2><button class="x" id="sh-x" aria-label="Schließen">×</button></header><p id="sh-i"></p><div id="sh-b"></div></div></div>
+<div id="map" hidden><div class="paper"><header><h2>Karte</h2><button class="x" id="map-x" aria-label="Karte schließen">×</button></header><canvas id="mapc"></canvas><small>Nur was du gesehen hast, ist eingezeichnet. Von hohen Punkten aus siehst du weiter. Orange: deine Bauten.</small></div></div>
+<div id="intro" class="ovl" hidden><div class="box">
+  <h1>Gestrandet</h1>
+  <p>Eine Vulkaninsel im Pazifik, gut einen Kilometer breit. Ein Messer, sonst nichts. Wie lange hältst du durch?</p>
+  <ol>
+    <li>Kokosnüsse geben Wasser. Der Kratersee ist brackig, trinkbar sind nur Quelle und Bach.</li>
+    <li>Fasern, Bast oder Kokosfasern zu Schnur drehen, Schnur zu Seil schlagen.</li>
+    <li>Feuerstelle, Feuerbohrer und Zunder, dann Feuer entfachen. Bachwasser abkochen.</li>
+    <li>Im Dschungel kommst du nur langsam voran. Schlag dir Wege durch das Dickicht.</li>
+    <li>Basalt gibt Klingen für ein Steinbeil. Damit fällst du Jungbäume für größere Bauten.</li>
+  </ol>
+  <div class="acts"><button class="btn pri" id="go-new">Neues Spiel</button><button class="btn" id="go-load" hidden>Weiterspielen</button></div>
+  <small id="best"></small>
+  <small>Tippen: laufen und mit Dingen arbeiten. Ziehen: Kamera drehen und neigen. PC: WASD laufen, Umschalt rennt, Q/E dreht, R/F neigt, M Karte, P Pause.</small>
+</div></div>
+<div id="pause" class="ovl" hidden><div class="box">
+  <h1>Pause</h1>
+  <p>Die Zeit auf der Insel steht still.</p>
+  <p style="margin-bottom:6px;color:var(--ink)">Zeitfluss außerhalb von Arbeiten und Schlaf</p>
+  <div class="spd" id="spd"></div>
+  <p style="margin-bottom:6px;color:var(--ink)">Grafik</p>
+  <div class="spd" id="gq"></div>
+  <div class="acts"><button class="btn pri" id="pz-go">Weiter</button><button class="btn" id="pz-save">Speichern</button></div>
+  <small>Arbeiten und Schlaf werden immer vorgespult. Eine andere Grafikstufe lädt das Spiel neu, dein Stand wird vorher gespeichert.</small>
+  <small id="gpu"></small>
+</div></div>
+<div id="over" class="ovl" hidden><div class="box">
+  <h1 id="ov-t">Vorbei</h1>
+  <p id="ov-p"></p>
+  <div class="acts"><button class="btn pri" id="ov-new">Neuer Versuch</button></div>
+  <small id="ov-b"></small>
+</div></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
