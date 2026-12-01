@@ -12,10 +12,10 @@ import { terrainMat, farMat, vegMat } from './materials.js';
 import { player } from '../game/player.js';
 
 let TC=null;
-export function tsplat(x,z,h,ny,c,w,far){if(!TC)TC={sand:C(0xbca67e),wet:C(0x9a8763),under:C(0xb7a37a),mud:C(0x5d5238),bed:C(0x817a68),volG:C(0x7d8c54),volR:C(0x6c6860),forest:C(0x4a4c30),forest2:C(0x3d4a2a),grass:C(0x5e863a),grass2:C(0x789a48),rock:C(0x77736a),canopy:C(0x2e5427),canopy2:C(0x3d6631)};
+export function tsplat(x,z,h,ny,c,w,far){if(!TC)TC={sand:C(0xcdbd98),wet:C(0x9a8763),under:C(0xc4b48e),reef:C(0x55573a),mud:C(0x5d5238),bed:C(0x817a68),volG:C(0x7d8c54),volR:C(0x6c6860),forest:C(0x4a4c30),forest2:C(0x3d4a2a),grass:C(0x5e863a),grass2:C(0x789a48),rock:C(0x77736a),canopy:C(0x2e5427),canopy2:C(0x3d6631)};
 const vd=vdOf(x,z),n=vn(x*.12,z*.12),slope=Math.sqrt(Math.max(0,1-ny*ny))/Math.max(ny,.05);w[0]=w[1]=w[2]=w[3]=0;
 if(vd<RIM*.92&&h<LAKE_Y+.6){c.copy(TC.mud);w[3]=.6;w[2]=.4;return}
-if(h<.05){c.copy(TC.under).multiplyScalar(clamp(1+h*.04,.6,1));w[0]=1;return}
+if(h<.05){c.copy(TC.under).multiplyScalar(clamp(1+h*.04,.6,1));w[0]=1;const d=-h;if(d>.5){const pn=vn(x*.045+7,z*.045+3)*.65+vn(x*.14,z*.14)*.35,p=smooth(.55,.63,pn)*smooth(.5,1.6,d);if(p>0){c.lerp(TC.reef,p);w[0]=1-p;w[3]=p*.6;w[2]=p*.4}}return}
 const e=eOf(x,z);
 if(streamDist(x,z)<2.6){c.copy(TC.bed);w[2]=.6;w[0]=.4}
 else if(h>128){c.copy(TC.volG).lerp(TC.volR,smooth(.3,.7,n));w[1]=.55;w[2]=.45}

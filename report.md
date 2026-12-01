@@ -58,3 +58,45 @@ FINAL          FAIL
 ```
 
 FINAL steht auf FAIL wegen der übernommenen Zoomsperre (Befund 4). Das ist ein Altbefund aus dem Prototyp, kein Fehler des Umzugs; die Änderung ist ein Einzeiler und wartet auf deine Entscheidung.
+
+---
+
+# Bericht Phase 2 (1.12.2026): Optik Richtung Palm Cove
+
+Visual Brief und Umsetzungstabelle: `docs/OPTIK.md`. Asset-Prüfung: `docs/ASSETS.md`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm test` | 6/6 bestanden (Weltgenerierung unverändert, Spielstände gültig) |
+| Build, Lint auf undefinierte Bezeichner | sauber; 4 ungenutzte Variablen stammen wörtlich aus dem Prototyp |
+| WebGPU headless und im Browser-Panel, WebGL 2 headless | keine Fehler. Im versteckten Panel meldet WebGPU ungültige Texturen, weil die Leinwand dort zeitweise 0 Pixel groß ist; sichtbar tritt das nicht auf |
+| GPU-Zeit pro Bild am Mac (30 Bilder ohne Bildtakt, Hoch, Pixeldichte 2) | Phase 1: 2,7 ms, Phase 2: 2,8 ms; Dreiecke 729 000 → 937 000 |
+| Vergleich vorher/nachher (`shots/phase2_vorher_nachher.png`, Meer, Abend, Nacht, Regen) | Lagune türkis und klar, Riffbrandung, volle Palmen, sattere Farben |
+
+Nicht geprüft: iPhone (Leistung und Optik), Godrays (nicht gebaut, Begründung in `docs/OPTIK.md`). Nicht mit Nutzern getestet.
+
+| # | Befund | Vorher | Nachher |
+|---|---|---|---|
+| 1 ✓ | Flachwasser grau statt türkis | heller Sand ungefiltert unter klarem Wasser | Absorption im Grund (Rot zuerst), mehr Zenitblau in der Spiegelung |
+| 2 ✓ | Brandungsschaum als harte graue Bahn | Schaumfarbe mit Tageslicht abgedunkelt, Kämme exakt parallel | heller Schaum, abschnittsweises Brechen, Rauschen in der Dünung, weiche Kanten mit Blasenmuster |
+| 3 ✓ | Schaum füllte die halbe Lagune | Schaumzone hinter dem Riff zu breit | auf etwa 15 m hinter dem Riff begrenzt |
+| 4 ✓ | Palmenstamm kreuzt oft das Bild | stärkste Neigung 0,46 | 0,40 |
+| 5 ? | Echte Texturen für Sand, nassen Sand, Palmrinde | prozedural | Vorschlag: Poly Haven, CC0, 1K, etwa 4 bis 5 MB; Download nur nach Freigabe |
+| 6 ? | Godrays | | später höchstens auf Hoch |
+
+```
+PRODUCT        PASS · Phase-2-Punkte aus der Roadmap umgesetzt, Godrays begründet ausgelassen · evidence Thin (eine Referenz: Palm-Cove-Vorschauvideo) · rationale 4 lines, annotations none · modules read capabilities/build.md, knowledge/frontend.md, knowledge/imagery.md, required not read none
+UX             N/A  · Spielabläufe unverändert · pricing: no pricing
+CONTENT        N/A  · keine neuen Texte im Spiel
+UI             PASS · point of view: Saumriff-Insel bei klarem Wetter, leicht stilisiert (docs/OPTIK.md) · directions shown 0 | skipped: Richtung durch CLAUDE.md und Referenz vorgegeben, draw seed none, surface kept · made assets 0/0 (alles prozedural), content art none · illustration style: none
+DESIGN SYSTEM  N/A  · keine UI-Komponenten geändert
+ACCESSIBILITY  FAIL · Zoomsperre im Viewport aus Phase 1 weiter offen (Befund 4 im Phase-1-Bericht)
+RESPONSIVE     PASS · 390x844 (headless) und 1024x768 / 800x600 (Panel) geprüft
+EDGE CASES     PASS · Tag, Abend, Nacht, Regen, Wald, Krater, Riff von nah, Leinwandgröße 0 abgefangen · view x state: Meer (Tag | Abend | Nacht | Regen), Grafik (WebGPU | WebGL 2), Qualität (Hoch geprüft, Mittel nicht gemessen)
+CODE QUALITY   PASS · Build, Welt-Test 6/6, Lint ausgeführt; Shader ohne automatische Tests, per Bildvergleich geprüft
+VISUAL QA      NOT VERIFIED · Screenshots headless (SwiftShader, 390x844) und im Panel (echte GPU) geprüft; ryux scan <url> kann die WebGPU-Seite nicht aufnehmen (siehe Phase 1); kein iPhone
+UNSLOP         PASS · keine Postkarten-Übersättigung (Sättigung +14 %), kein Effekt ohne Aufgabe; Godrays bewusst weggelassen
+FINAL          FAIL
+```
+
+FINAL bleibt wegen der übernommenen Zoomsperre auf FAIL (Altbefund aus dem Prototyp, wartet auf deine Entscheidung).

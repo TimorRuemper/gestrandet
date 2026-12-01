@@ -1,6 +1,6 @@
 // Pause, Zeitfluss, Grafikstufe, Knöpfe am Rand. Aus dem Prototyp (Teil 15).
 import { $, store } from '../core/util.js';
-import { QS, QN, QK, AUTO, SPD, quality } from '../config.js';
+import { QS, QN, QK, AUTO, SPD, quality, NO_AUTOPAUSE } from '../config.js';
 import { S, G, ENV, SPEEDS } from '../game/state.js';
 import { saveGame, newGame, loadGame } from '../game/save.js';
 import { closeSheet } from './sheets.js';
@@ -13,5 +13,5 @@ export function renderSpd(){renderQ();$('#spd').innerHTML=SPEEDS.map(([v,n,d])=>
 $('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.speed=+b.dataset.v;store.set(SPD,String(G.speed));renderSpd()});
 $('#pz').onclick=()=>setPause(!G.paused);$('#pz-go').onclick=()=>setPause(false);$('#pz-save').onclick=()=>saveGame();
 $('#run').onclick=()=>{ENV.run=!ENV.run;$('#run').classList.toggle('on',ENV.run)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.dead&&!G.paused)setPause(true)});
+document.addEventListener('visibilitychange',()=>{if(NO_AUTOPAUSE)return;if(document.hidden&&S&&!S.dead&&!G.paused)setPause(true)});
 $('#go-new').onclick=newGame;$('#go-load').onclick=loadGame;$('#ov-new').onclick=newGame;

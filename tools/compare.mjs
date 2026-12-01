@@ -20,7 +20,7 @@ const SCENES = {
   regen: `(()=>{const g=__g;g.S.t=13*60;g.S.rain=true;g.S.cloudy=true;g.S.rainUntil=g.S.t+600;g.setView(Math.atan2(g.SPAWN.x,g.SPAWN.z)+1.2,.3,1);})()`
 };
 const names = pick.length ? pick : Object.keys(SCENES);
-const targets = { proto: 'http://localhost:5173/prototype/index.html', neu: 'http://localhost:5173/' + (flags.gl ? '?gl=1' : '') };
+const targets = { proto: 'http://localhost:5173/prototype/index.html', neu: 'http://localhost:5173/?nopause' + (flags.gl ? '&gl=1' : '') };
 
 mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=swiftshader', '--use-webgpu-adapter=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

@@ -1,7 +1,7 @@
 // Renderer, Szene, Kamera, Licht, globale Uniforms, Nachbearbeitung.
 // WebGPURenderer fällt ohne WebGPU (oder ohne sicheren Kontext, z. B. http im WLAN) automatisch auf WebGL 2 zurück.
 import * as THREE from 'three/webgpu';
-import { uniform, pass } from 'three/tsl';
+import { uniform, pass, renderOutput, Fn, vec3, vec4, float, mix, smoothstep, clamp, exp, luminance, screenUV, positionView, positionWorld, cameraPosition, fog } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { QS, quality, BUILD_R, FORCE_WEBGL } from '../config.js';
 
@@ -57,19 +57,45 @@ export async function initRenderer(canvas) {
 // Bloom nur auf Hoch. Die Schwelle liegt höher als im Prototyp, weil der Pass heute vor dem Tonemapping
 // auf HDR-Werten arbeitet (r128: danach, auf Werten bis 1).
 export function setupPost() {
-  if (!QS[quality].bloom) return;
+  if (quality === 'niedrig') return;
   pipeline = new THREE.RenderPipeline(renderer);
+  pipeline.outputColorTransform = false;
   const scenePass = pass(scene, camera);
-  const col = scenePass.getTextureNode('output');
-  pipeline.outputNode = col.add(bloom(col, .22, .5, 1.6));
+  let col = scenePass.getTextureNode('output');
+  if (QS[quality].bloom) col = col.add(bloom(col, .26, .5, 1.4));
+  pipeline.outputNode = grade(renderOutput(col));
 }
 
+// Farbkorrektur (Phase 2, Hoch und Mittel) nach Tonemapping im Anzeige-Farbraum: etwas mehr Sättigung und Kontrast,
+// Schatten leicht kühl, Lichter leicht warm, sanfte Vignette. Richtung: Palm Cove (docs/OPTIK.md).
+export const GRADE = { sat: uniform(1.14), con: uniform(1.06), vig: uniform(.2) };
+const grade = Fn(([c]) => {
+  const l = luminance(c.rgb);
+  let x = mix(vec3(l), c.rgb, GRADE.sat);
+  x = x.sub(.5).mul(GRADE.con).add(.5);
+  x = x.add(vec3(-.012, .004, .016).mul(smoothstep(.55, 0, l))).add(vec3(.022, .01, -.012).mul(smoothstep(.45, 1, l)));
+  x = x.mul(float(1).sub(smoothstep(.45, .95, screenUV.sub(.5).length()).mul(GRADE.vig)));
+  return vec4(clamp(x, 0, 1), 1);
+});
+
+// Höhennebel (Phase 2): dicht über dem Meer, dünner in den Bergen, so bleibt der Vulkan klarer und die Ferne dunstig.
+// Farbe und Grunddichte setzt die Hauptschleife über scene.fog (wie bisher), dieser Knoten liest sie.
+export const uFogCol = uniform(new THREE.Color(.75, .85, .9)), uFogD = uniform(.0045);
+scene.fogNode = fog(uFogCol, Fn(() => {
+  const d = positionView.z.negate(), hAvg = positionWorld.y.add(cameraPosition.y).mul(.5).max(0);
+  const dens = uFogD.mul(exp(hAvg.div(-90)).mul(.75).add(.25));
+  return float(1).sub(exp(dens.mul(d).pow(2).negate()));
+})());
+
 export function render() {
+  // Bei Leinwandgröße 0 (eingeklapptes Fenster) nicht rendern, sonst meldet WebGPU ungültige Texturen.
+  if (!innerWidth || !innerHeight) return;
   if (pipeline) pipeline.render(); else renderer.render(scene, camera);
 }
 
 export function resize() {
   const w = innerWidth, h = innerHeight;
+  if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();

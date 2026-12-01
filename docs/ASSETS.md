@@ -1,0 +1,32 @@
+# Fremde Assets (CC0): Prüfung Phase 2, Stand 1.12.2026
+
+Bisher ist alles im Spiel prozedural erzeugt. Diese Liste prüft, welche freien Assets die Optik in Richtung Palm Cove heben könnten, ohne den Stil zu brechen oder das Handy zu überlasten. Noch ist nichts heruntergeladen oder eingebaut.
+
+## Lizenzen (auf den Originalseiten geprüft)
+
+| Quelle | Lizenz laut Seite | Namensnennung nötig |
+|---|---|---|
+| Poly Haven (polyhaven.com/license) | CC0, für jeden Zweck, auch kommerziell und weiterverbreitet | nein |
+| Quaternius, Ultimate Nature Pack (quaternius.com/packs/ultimatenature.html) | CC0 | nein |
+| Kenney, Nature Kit (kenney.nl/assets/nature-kit) | CC0 | nein |
+
+Wir nennen die Quellen trotzdem in den Credits, sobald etwas eingebaut ist.
+
+## Kandidaten
+
+| Asset | Quelle | Was es bringt | Passt zum Stil? | Kosten fürs Handy | Empfehlung |
+|---|---|---|---|---|---|
+| Aerial Beach 01 (Sand mit Windrippeln) | polyhaven.com/a/aerial_beach_01 | echter Sandkorn- und Rippelcharakter am Strand | ja, realistisch | 1K-JPG: Farbe, Normalen, Rauheit, je etwa 0,3 bis 1 MB | testen |
+| Damp Beach Sand 02 (nasser Sand) | polyhaven.com/a/damp_beach_sand_02 | glaubwürdiger nasser Streifen an der Wasserlinie | ja | wie oben | testen |
+| Palm Tree Bark (Palmrinde mit Ringen) | polyhaven.com/a/palm_tree_bark | echte Rinde mit Ringen statt gemalter Streifen | ja | eine 256er-Kachel im Blatt-Atlas, fast kostenlos | testen |
+| Coast Sand Rocks 02 (Küstenfels) | polyhaven.com/a/coast_sand_rocks_02 | Felsen an Klippen und Riffkante | ja | 1K-JPG | später |
+| Island Tree 02 (Modell) | polyhaven.com/a/island_tree_02 | sehr detaillierter Küstenbaum | Detailgrad weit über dem Rest | Fotoscan, müsste stark reduziert werden | nein |
+| Strand-HDRIs (z. B. Witsand Rocky Beach) | polyhaven.com | fotografischer Himmel | nein: starres Licht passt nicht zum Tageslauf | groß | nein |
+| Ultimate Nature Pack, 150 Modelle (FBX, OBJ, Blend) | Quaternius | Bäume, Büsche, Steine | nein: Low-Poly, flach schattiert; Palmen auf der Seite nicht genannt | klein | nein |
+| Nature Kit, 330 Assets | Kenney | Natur-Bausteine | nein: Spielzeug-Low-Poly; Palmen auf der Seite nicht genannt | klein | nein |
+
+## Empfehlung
+
+Nur Texturen von Poly Haven, in 1K, und nur dort, wo die prozeduralen Texturen am schwächsten sind: Sand, nasser Sand, Palmrinde. Modelle von Quaternius und Kenney passen stilistisch nicht zu „realistisch, leicht stilisiert“; die Palmen und Bäume bleiben prozedural (Phase 2 hat sie bereits neu modelliert).
+
+Geschätzter Umfang: 3 Texturen × 3 Karten × etwa 0,5 MB, zusammen 4 bis 5 MB im Repo und beim ersten Laden. Download und Einbau nur nach Freigabe.

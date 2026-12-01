@@ -58,6 +58,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 - Gras: InstancedBufferGeometry, bis 150.000 Halme in einem Fenster um die Figur, Höhe und Dichte aus einer Höhentextur, Wind, Halme biegen sich von der Figur weg.
 - Bloom nur auf Hoch (EffectComposer, UnrealBloomPass).
 - Feuer und Fackel als additive Sprites mit Rauch.
+- Neu in Phase 2: Meer als radiales Netz um die Kamera mit Wellenhöhe aus dem Compute-Feld, Dünung, die aufs Riff läuft und bricht, Schaum dahinter, Strandbrandung mit Schaumkante (`render/ocean.js`, `render/water.js`); Absorption, Kaustiken, nasser glänzender Sand und Riffflecken auf dem Grund (`render/materials.js`, `tsplat`); neue Palmen (`render/templates.js`); Farbkorrektur auf Hoch und Mittel, Höhennebel (`scene.fogNode`), Sonnen- und Mondglitzern.
 - Neu in Phase 1: Wellenfeld per Compute-Shader (Wasser liest es), Gras per Compute-Shader (Position, Höhe, Dichte, Wind, Niedertreten mit langsamem Aufrichten), Sterne als instanzierte Sprites (WebGPU kennt nur 1-px-Punkte), Bloom über `RenderPipeline`, Shader werden beim Laden vorübersetzt.
 - Angleichung an r128: Lichtintensitäten mal π (altes Lichtmodell), Himmel mit der alten Ausgabekurve `pow(1/2,4)`, Effektfarben über `RAW()`. Details in `docs/ARCHITEKTUR.md`.
 
@@ -65,8 +66,8 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 
 - Leistung auf echten Handys ungeprüft. Am Mac (Browser-Panel, Hoch, Bloom, doppelte Pixeldichte): WebGPU 31 statt 21 Bilder pro Sekunde wie der Prototyp.
 - Plain JavaScript, noch kein TypeScript.
-- Palmen und Bäume prozedural aus Primitiven und Karten, keine echten Modelle.
-- Wasser ohne Wellengeometrie, keine Kaustiken.
+- Palmen und Bäume prozedural (Palmen seit Phase 2 mit geschwungenen, glatt schattierten Stämmen), keine echten Modelle.
+- Wasser ohne Lichtbrechung (kein Blick durch verzerrtes Wasser), Riffbrandung als Schaum und Dünung, nicht als überschlagende Welle.
 - Kein Sound.
 - Kamera-Kollision nur gegen Baumkronen als Kugeln.
 
@@ -80,7 +81,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 5. Git einrichten, Hosting (GitHub Pages, Netlify oder Vercel), Test am iPhone im WLAN.
 6. Spielstände kompatibel halten oder Migrationspfad anbieten.
 
-### Phase 2: Optik Richtung Palm Cove
+### Phase 2: Optik Richtung Palm Cove (umgesetzt 1.12.2026, Godrays und Asset-Einbau offen; Brief: `docs/OPTIK.md`, Assets: `docs/ASSETS.md`)
 1. Wasser: Wellengeometrie, brechende Brandung am Riff, Schaumspuren, Kaustiken auf dem Grund, nasser glänzender Sand an der Wasserlinie.
 2. Palmen: geschwungene Stämme mit Ringwülsten, volle Kronen, abgestorbene Wedel.
 3. Stimmung: Farbkorrektur, Höhennebel, Sonnenglitzern, eventuell Godrays.

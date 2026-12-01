@@ -23,3 +23,5 @@ export const BUILD_R = QS[quality].br;
 
 // ?gl=1 erzwingt den WebGL-2-Pfad (zum Testen des Fallbacks).
 export const FORCE_WEBGL = new URLSearchParams(location.search).has('gl');
+// ?nopause schaltet die automatische Pause beim Tab-Wechsel ab (nur für Tests im unsichtbaren Browser-Panel).
+export const NO_AUTOPAUSE = new URLSearchParams(location.search).has('nopause');

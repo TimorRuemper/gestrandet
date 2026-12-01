@@ -6,10 +6,11 @@ import { ACT_SPEED, SLEEP_SPEED } from './config.js';
 import { H, LAKE_Y, inCrater, slopeAt, streamDist } from './world/terrain.js';
 import { near } from './world/generate.js';
 import { blkR } from './world/types.js';
-import { renderer, scene, camera, hemi, sun, fireLight, torchLight, uP, T0, WIND, C, LEGACY, POINT_GAIN, render } from './render/renderer.js';
+import { renderer, scene, camera, hemi, sun, fireLight, torchLight, uP, T0, WIND, C, LEGACY, POINT_GAIN, render, uFogCol, uFogD } from './render/renderer.js';
 import { terrainMat } from './render/materials.js';
 import { sky, stars, updEnv, cloudCol, cloudOp, cloudOfs, starOp } from './render/sky.js';
-import { WU, waveCompute } from './render/water.js';
+import { WU, waveCompute, updSea } from './render/water.js';
+import { uSpecDir, uSpecCol, uCaustic } from './render/ocean.js';
 import { updGrass, grassCompute } from './render/grass.js';
 import { rain, rainGeo, RN } from './render/rain.js';
 import { updChunks } from './render/chunks.js';
@@ -56,19 +57,19 @@ for(const c of crabs){const show=c.res.alive>0&&Math.hypot(c.x-pp.x,c.z-pp.z)<90
 const hr=S?hourOf(S.t):9,ang=(hr-6)/12*Math.PI,el=Math.sin(ang),rn=S&&S.rain?1:0,cl=S&&S.cloudy?1:0,day=clamp(el*1.6,0,1),dusk=clamp(1-Math.abs(el)*3.2,0,1)*(1-rn*.7),tt=now*.001;T0.value=tt;
 _sd.set(Math.cos(ang)*.82,el,.42).normalize();wetG=clamp(wetG+(rn?dt/40:-dt/500),0,1);
 if(sky){sky.sunPosition.value.copy(_sd);sky.turbidity.value=4.5+cl*3+rn*12;sky.rayleigh.value=1.3+rn*1.2;sky.mieCoefficient.value=.004+rn*.01;sky.position.copy(camera.position);updEnv(now,ang+rn*.5+cl*.2)}
-_fog.copy(HZ.night).lerp(HZ.day,day).lerp(HZ.dusk,dusk*.6);_tc.copy(HZ.rain).multiplyScalar(.2+.8*day);_fog.lerp(_tc,rn*.85+cl*.25);scene.fog.color.copy(_fog);scene.fog.density=.0036+rn*.006+cl*.0006;scene.background=_fog;
+_fog.copy(HZ.night).lerp(HZ.day,day).lerp(HZ.dusk,dusk*.6);_tc.copy(HZ.rain).multiplyScalar(.2+.8*day);_fog.lerp(_tc,rn*.85+cl*.25);scene.fog.color.copy(_fog);uFogCol.value.copy(_fog);scene.fog.density=.0036+rn*.006+cl*.0006;scene.background=_fog;uFogD.value=scene.fog.density;
 _zen.copy(ZN.night).lerp(ZN.day,day);_tc.copy(ZN.rain).multiplyScalar(.2+.8*day);_zen.lerp(_tc,rn*.8);_sc.copy(SC.low).lerp(SC.high,smooth(0,.6,el));
 if(el>-.08){sun.position.copy(pp).addScaledVector(_sd,160);sun.color.copy(_sc);sun.intensity=smooth(-.08,.14,el)*(1-rn*.65-cl*.3)*1.75*LEGACY}else{_md.copy(_sd).negate();_md.y=Math.max(.45,_md.y);_md.normalize();sun.position.copy(pp).addScaledVector(_md,160);sun.color.copy(MOON);sun.intensity=.35*(1-rn*.8)*(1-cl*.4)*LEGACY}
 sun.target.position.copy(pp);hemi.intensity=(.12+day*.26)*LEGACY;hemi.color.copy(_zen).lerp(CLD.day,.45);renderer.toneMappingExposure=.58+(1-day)*.55;
 stars.visible=day<.5;starOp.value=clamp(1-day*2.2,0,1)*(1-rn)*(1-cl*.6);stars.position.copy(camera.position);
-WU.uSun.value.copy(_sd);WU.uSunCol.value.copy(_sc).multiplyScalar(day*(1-rn)*(1-cl*.5));WU.uHor.value.copy(_fog);WU.uZen.value.copy(_zen);WU.uLight.value=.1+.9*day*(1-rn*.4);
+if(el>-.08){uSpecDir.value.copy(_sd);uSpecCol.value.copy(_sc).multiplyScalar(day*(1-rn)*(1-cl*.5))}else{uSpecDir.value.copy(_md);uSpecCol.value.copy(MOON).multiplyScalar(.55*(1-rn)*(1-cl*.5)*smooth(-.08,-.25,el))}uCaustic.value=day*(1-rn*.85)*(1-cl*.5);WU.uHor.value.copy(_fog);WU.uZen.value.copy(_zen);WU.uLight.value=.1+.9*day*(1-rn*.4);
 cloudCol.value.copy(CLD.night).lerp(CLD.day,day).lerp(HZ.dusk,dusk*.45);if(rn)cloudCol.value.multiplyScalar(.55);cloudOp.value=clamp(.5+cl*.3+rn*.5,0,1);cloudOfs.value.set(tt*.0016,tt*.0007);
 WIND.value=1+rn*1.6+cl*.3;terrainMat.roughness=.96-wetG*.42;terrainMat.color.setScalar(1-wetG*.25);
 let fl=null,fd=99;for(const s of structs)if(s.t==='fire'&&s.fl){s.flame.visible=!!s.burning;const d=dist(s,pp);if(s.burning&&d<90){if(d<fd){fd=d;fl=s}s.fl.forEach((sp,i)=>{const k=.75+.25*Math.sin(tt*9+i*1.7)+.1*Math.sin(tt*23+i);sp.scale.set(.55*k,(1+(i%2)*.35)*k,1);sp.position.y=.38+.1*Math.sin(tt*7+i)});s.sm.forEach((sp,i)=>{const p=(tt*.22+i/s.sm.length)%1;sp.position.set(Math.sin(i*2+tt*.5)*.3*p,.9+p*3.6,Math.cos(i*1.3+tt*.4)*.3*p);sp.scale.setScalar(.5+p*2.4);sp.material.opacity=.2*(1-p)*(rn?.5:1)})}}
 if(fl){fireLight.position.set(fl.x,H(fl.x,fl.z)+1,fl.z);fireLight.intensity=(2.4+Math.sin(now*.02)*.35+Math.sin(now*.047)*.25)*(1-day*.7)*POINT_GAIN}else fireLight.intensity=0;
 const tOn=!!(S&&S.torch>0);torchM.visible=tOn;if(tOn){const f=torchM.userData.f;f.scale.set(.38+.05*Math.sin(tt*11),.55+.08*Math.sin(tt*13),1);f.getWorldPosition(_tv);torchLight.position.copy(_tv);torchLight.intensity=(2+Math.sin(tt*17)*.2)*(1-day*.7)*POINT_GAIN}else torchLight.intensity=0;
 rain.visible=!!rn;if(rn){const p=rainGeo.attributes.position;for(let i=0;i<RN;i++){let y=p.array[i*6+1]-26*dt;if(y<0)y+=26;p.array[i*6+1]=y;p.array[i*6+4]=y+.6}p.needsUpdate=true;rain.position.set(pp.x,pp.y,pp.z)}
-const cdW=(camera.aspect<1?17:13)*G.zoom;camT.lerp(pp,.12);const tx=camT.x,ty=camT.y+1.4,tz=camT.z,dx=Math.sin(G.yaw)*Math.cos(G.pitch),dy=Math.sin(G.pitch),dz=Math.cos(G.yaw)*Math.cos(G.pitch);const want=Math.max(2.4,Math.min(cdW,camHit(tx,ty,tz,dx,dy,dz,cdW)-.9));camD+=(want-camD)*(want<camD?.3:.05);let cx=tx+dx*camD,cz=tz+dz*camD,cy=ty+dy*camD;cy=Math.max(cy,H(cx,cz)+1.1,.8);camera.position.set(cx,cy,cz);camera.lookAt(tx,ty-.15,tz);updGrass(pp,dt);
+const cdW=(camera.aspect<1?17:13)*G.zoom;camT.lerp(pp,.12);const tx=camT.x,ty=camT.y+1.4,tz=camT.z,dx=Math.sin(G.yaw)*Math.cos(G.pitch),dy=Math.sin(G.pitch),dz=Math.cos(G.yaw)*Math.cos(G.pitch);const want=Math.max(2.4,Math.min(cdW,camHit(tx,ty,tz,dx,dy,dz,cdW)-.9));camD+=(want-camD)*(want<camD?.3:.05);let cx=tx+dx*camD,cz=tz+dz*camD,cy=ty+dy*camD;cy=Math.max(cy,H(cx,cz)+1.1,.8);camera.position.set(cx,cy,cz);camera.lookAt(tx,ty-.15,tz);updGrass(pp,dt);updSea(camera.position);
 uP.value.copy(pp);
 if(S)updChunks(pp.x,pp.z,1);
 renderer.compute(waveCompute);if(grassCompute)renderer.compute(grassCompute);render()}

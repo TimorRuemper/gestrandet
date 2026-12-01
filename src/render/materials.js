@@ -1,9 +1,10 @@
 // Materialien. Vegetation und Gelände sind in TSL geschrieben (ersetzt die onBeforeCompile-Shader des Prototyps)
 // und laufen damit unter WebGPU und WebGL 2 gleich.
 import * as THREE from 'three/webgpu';
-import { Fn, If, Discard, attribute, texture, positionLocal, positionWorld, normalViewGeometry, materialColor, vec3, sin, cos } from 'three/tsl';
+import { Fn, If, Discard, attribute, texture, positionLocal, positionWorld, normalViewGeometry, materialColor, materialRoughness, vec2, vec3, sin, cos, mix, min, exp, smoothstep } from 'three/tsl';
 import { TX } from './textures.js';
 import { C, uP, uR, T0, WIND } from './renderer.js';
+import { oceanAt, eFrom, SWASH_H, uCaustic } from './ocean.js';
 
 export let vegMat, terrainMat, farMat, SMAT;
 
@@ -32,8 +33,17 @@ function terrainMaterial(far) {
     .add(texture(TX.rock, q.mul(.11)).rgb.mul(sp.z))
     .add(texture(TX.litter, q.mul(.19)).rgb.mul(sp.w));
   const macro = texture(TX.grass, q.mul(.0123)).g.mul(.32).add(.84);
-  // materialColor bleibt drin, damit material.color (Nässe dunkelt den Boden) weiter wirkt.
-  const col = materialColor.mul(det).mul(macro.mul(1.05));
+  // Phase 2: nasser Sand bis über die Höhe der Strandbrandung (dunkel, glänzend) und Kaustiken auf dem Grund unter Wasser.
+  const y = positionWorld.y, oc = oceanAt(q), e = eFrom(oc), seaSide = smoothstep(.93, .97, e);
+  const wet = smoothstep(SWASH_H + .38, SWASH_H + .02, y).mul(seaSide);
+  const under = smoothstep(.05, .6, y.negate()).mul(seaSide).mul(exp(y.mul(.12)));
+  const rq = vec2(q.x.mul(.8).sub(q.y.mul(.6)), q.x.mul(.6).add(q.y.mul(.8)));
+  const caus = min(texture(TX.caus, q.mul(.09).add(T0.mul(vec2(.021, .013)))).r, texture(TX.caus, rq.mul(.115).sub(T0.mul(vec2(.016, -.012)))).r).mul(3.2);
+  // materialColor bleibt drin, damit material.color (Regen dunkelt den Boden) weiter wirkt.
+  // Unter Wasser schluckt die Wassersäule zuerst Rot, dann Grün: heller Sand wird türkis, tiefer Grund blau.
+  const wd = y.negate().max(0).mul(seaSide), absorb = exp(vec3(wd.mul(-.55), wd.mul(-.11), wd.mul(-.08)));
+  const col = materialColor.mul(det).mul(macro.mul(1.05)).mul(mix(1, .6, wet)).mul(caus.mul(under).mul(uCaustic).add(1)).mul(absorb);
+  m.roughnessNode = mix(materialRoughness, .2, wet.mul(.85));
   m.colorNode = far ? Fn(() => { If(q.sub(uP.xz).length().lessThan(uR), () => { Discard() }); return col })() : col;
   return m;
 }
