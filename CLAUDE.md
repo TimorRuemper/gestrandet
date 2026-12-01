@@ -18,7 +18,8 @@ Das Spiel ist ein Vite-Projekt mit three.js 0.187, `WebGPURenderer` (automatisch
 - **Kein Unreal, Browser-Spiel mit three.js.** Grund: Claude kann alles selbst bauen und testen.
 - **Grafikstil:** „so realistisch wie mit three.js möglich, leicht stilisiert“. Referenzen: Elysium (https://elysium.thebenezer.com/, Forum: https://discourse.threejs.org/t/elysium-the-most-beautiful-stylized-world-on-the-web/55541) und Palm Cove von 3ditions (https://3ditions.com/notify/palm-cove/): türkises Flachwasser, brechende Brandung, schräge Palmen, Strohhütte auf Steg, Tageslauf bis Mondlicht.
 - **Keine Ausblendung von Objekten um die Figur.** Ein früherer „Cutaway“-Shader wurde ausdrücklich abgelehnt. Stattdessen: tiefe Third-Person-Kamera, Kamera rückt bei dichten Baumkronen näher (Kugel-Kollision gegen Kronen), Figur-Silhouette scheint durch Verdeckungen.
-- **Echtzeit als Standard-Zeitfluss** (1 Spieltag = 24 h). Wählbar: Echtzeit, 6x, 12x, 30x. Arbeiten und Schlaf werden immer vorgespult (12 bzw. 120 Spielminuten pro Sekunde).
+- **Echtzeit als Standard-Zeitfluss** (1 Spieltag = 24 h). Wählbar: Echtzeit, 2x, 3x, 4x (geändert auf Timors Wunsch, 1.12.2026: vorher 6x, 12x, 30x). Die Figur läuft proportional zum Zeitfluss schneller. Arbeiten und Schlaf werden immer vorgespult (12 bzw. 120 Spielminuten pro Sekunde).
+- **Touch-Steuerung** (1.12.2026): Bewegungs-Joystick links unten, Tippen zum Hinlaufen mit kurz aufleuchtendem Zielpunkt, gewählte Objekte werden heller, Aktionen erscheinen als Kreise um das Objekt (über sechs Aktionen weiter als Blatt).
 - **Pause** jederzeit, automatisch beim Tab-Wechsel.
 - **Inselmaßstab real:** ca. 1,2 km breit, Gehen 1,5 m/s, Rennen 3,6 m/s, Dickicht bremst auf 35 %.
 - **Vorbild Tikopia (Salomonen):** erloschener Vulkan mit brackigem Kratersee, Saumriff, Klippen. Maßstäblich verkleinert (Original 4,6 km², ca. 380 m hoch).

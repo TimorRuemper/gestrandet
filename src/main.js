@@ -28,6 +28,7 @@ import { renderMapBase, openMap } from './ui/map.js';
 import './ui/pause.js';
 import { frame, setOnLightning } from './loop.js';
 import { thunder } from './render/audio.js';
+import { initStick } from './ui/stick.js';
 
 const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
@@ -53,7 +54,7 @@ const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)
   L.remove();
   const hs = !!store.get(SAVE), best = +store.get(BEST) || 0;
   $('#go-load').hidden = !hs; $('#best').textContent = best ? 'Bester Lauf: ' + fmtDur(best) : '';
-  setOnLightning(thunder);
+  setOnLightning(thunder); initStick();
   renderer.setAnimationLoop(frame);
   if (store.get(AUTO) && hs) { store.del(AUTO); loadGame() } else { store.del(AUTO); $('#intro').hidden = false }
   // Debug-Zugriff für Tests (tools/shot.mjs) und die Konsole.

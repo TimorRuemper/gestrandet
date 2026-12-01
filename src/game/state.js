@@ -11,9 +11,10 @@ import { SPAWN } from '../world/generate.js';
 export const modePref = () => store.get(MODEK) === 'rettung' ? 'rettung' : 'endlos';
 export let S = null;
 export const setS = v => { S = v };
-export const G = { act: null, paused: false, speed: +store.get(SPD) || 1, cause: '', moveTo: null, pending: null, placing: null, ctxBrush: null, raft: null, ctxRaft: false, yaw: 0, pitch: .45, zoom: 1 };
+export const G = { act: null, paused: false, speed: [1, 2, 3, 4].includes(+store.get(SPD)) ? +store.get(SPD) : 1, cause: '', moveTo: null, pending: null, placing: null, ctxBrush: null, raft: null, ctxRaft: false, yaw: 0, pitch: .45, zoom: 1 };
 export const ENV = { wade: false, swim: false, brush: false, run: false, shade: false };
-export const SPEEDS=[[1,'Echtzeit','1 Spieltag dauert 24 Stunden'],[6,'6-fach','1 Spieltag dauert 4 Stunden'],[12,'12-fach','1 Spieltag dauert 2 Stunden'],[30,'30-fach','1 Spieltag dauert 48 Minuten']];
+// Zeitfluss: kleine Stufen, weil die Figur proportional schneller läuft (Hauptschleife).
+export const SPEEDS=[[1,'Echtzeit','1 Spieltag dauert 24 Stunden'],[2,'2-fach','1 Spieltag dauert 12 Stunden, Laufen doppelt so schnell'],[3,'3-fach','1 Spieltag dauert 8 Stunden, Laufen dreifach'],[4,'4-fach','1 Spieltag dauert 6 Stunden, Laufen vierfach']];
 // Karte: aufgedeckte Felder (Fog of War), und welche Objekte der Spieler verändert hat (nur die werden gespeichert).
 export const MAPN=150,MAPW=1200;export const explored=new Uint8Array(MAPN*MAPN),modSet=new Set();
 export function freshState(mode='endlos'){return{t:8*60,food:70,water:55,energy:85,health:100,temp:36.4,wet:80,ill:0,fever:0,wound:0,cleaned:false,torch:0,inv:{messer:1},rain:false,rainUntil:0,cloudy:false,px:SPAWN.x,pz:SPAWN.z,warn:{},fresh:{},mode,storm:{ph:0,t0:0,t1:0}}}

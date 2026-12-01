@@ -10,21 +10,22 @@ import { ACTS, structActs, startAction } from '../game/actions.js';
 import { bedHere, underRoof, fmtDur, infect } from '../game/simulate.js';
 import { saveGame, loadGame, newGame, exportSave, importSave } from '../game/save.js';
 import { toast } from './hud.js';
+import { openRadial, closeRadial, MAX_RADIAL } from './radial.js';
 import { startPlace, cancelPlace } from './place.js';
 import { openMap } from './map.js';
 import { setPause } from './pause.js';
 
 const sheet=$('#sheet'),shB=$('#sh-b');let sheetFor=null,rowFns=[];
-export function closeSheet(){sheet.hidden=true;sheetFor=null}
+export function closeSheet(){sheet.hidden=true;sheetFor=null;closeRadial()}
 $('#sh-x').onclick=closeSheet;sheet.addEventListener('pointerdown',e=>{if(e.target===sheet)closeSheet()});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const fmt1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
 const reqHtml=req=>Object.entries(req||{}).filter(([,v])=>v>0).map(([k,v])=>`<span class="${(S.inv[k]||0)>=v?'yes':'no'}">${esc(IT[k].n)} ${S.inv[k]||0}/${v}</span>`).join('');
-export function openSheet(title,info,rows,key){sheetFor=key;$('#sh-t').textContent=title;$('#sh-i').textContent=info||'';rowFns=rows.map(r=>[r.run,r.run2]);
+export function openSheet(title,info,rows,key){closeRadial();sheetFor=key;$('#sh-t').textContent=title;$('#sh-i').textContent=info||'';rowFns=rows.map(r=>[r.run,r.run2]);
 shB.innerHTML=rows.length?rows.map((r,i)=>r.sec?`<div class="sec">${esc(r.sec)}</div>`:`<div class="row"><div><b>${esc(r.label)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}${r.req?`<div class="req">${reqHtml(r.req)}</div>`:''}${!r.ok&&r.why?`<small>${esc(r.why)}</small>`:''}</div><div class="bb">${r.run2?`<button class="btn sm" data-i="${i}" data-k="1" aria-label="${esc(r.lab2||'Weg')}">${esc(r.btn2||'−')}</button>`:''}${r.run||r.btn?`<button class="btn${r.ok?' pri':''}" data-i="${i}" data-k="0" ${r.ok?'':'disabled'}>${esc(r.btn||(r.min?r.min+' min':'Los'))}</button>`:''}</div></div>`).join(''):'<div class="empty">Hier gibt es gerade nichts zu tun.</div>';sheet.hidden=false}
 shB.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||b.disabled)return;const f=rowFns[+b.dataset.i][+b.dataset.k];if(f)f()});
 export const nameOf=o=>o.g&&SD[o.t]&&o.parts?SD[o.t].n:ET[o.t].n;
-export function openObj(o){if(o.parts){const[info,L]=structActs(o);openSheet(SD[o.t].n,info,L,o)}else{const[info,L]=ACTS[o.t](o);openSheet(ET[o.t].n,info,L,o)}}
+export function openObj(o){const[info,L]=o.parts?structActs(o):ACTS[o.t](o),title=o.parts?SD[o.t].n:ET[o.t].n;if(L.length<=MAX_RADIAL)openRadial(o,title,info,L);else openSheet(title,info,L,o)}
 export function openInv(){const rows=[];
 if(S.wound&&!S.cleaned){const c=CONT.find(([id])=>S.inv[id+'_sauber']);rows.push({label:'Wunde auswaschen',sub:'Mit sauberem Wasser senkt sich das Risiko einer Entzündung',ok:!!c,why:'Du brauchst ein Gefäß mit sauberem Wasser',btn:'5 min',run:()=>startAction('Wunde auswaschen',5,()=>{if(!c||!S.inv[c[0]+'_sauber'])return;take({[c[0]+'_sauber']:1});give(c[0]);S.cleaned=true;toast('Die Wunde ist sauber.')})})}
 for(const k of Object.keys(S.inv)){const it=IT[k],n=S.inv[k];let r={label:it.n+'  ×'+n,sub:fmt1(it.w*n)+' kg'};

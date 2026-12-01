@@ -19,6 +19,9 @@ import { simulate, inHut, storming, stormWarn, injure } from './game/simulate.js
 import { updFauna, lastCharge, clearCharge } from './game/fauna.js';
 import { updShip } from './game/rescue.js';
 import { updAudio } from './render/audio.js';
+import { stick } from './ui/stick.js';
+import { updSelect, highlighted, clearHighlight } from './render/select.js';
+import { updRadial, radialOpen } from './ui/radial.js';
 import { depthAt, waterLevel, canSwimTo, raftCanGo, landNear, hint, REEF_E } from './game/swim.js';
 import { eOf } from './world/terrain.js';
 import { SD, structs, ghostMat } from './game/structures.js';
@@ -47,16 +50,21 @@ if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
  if(G.act){const dm=Math.min(G.act.total-G.act.done,(G.act.mode==='sleep'?SLEEP_SPEED:ACT_SPEED)*dt);simulate(dm,G.act.mode);if(G.act){G.act.done+=dm;$('#act-p').textContent=Math.round(G.act.done)+' / '+G.act.total+' Spielminuten';$('#act-b').style.width=G.act.done/G.act.total*100+'%';
   if(G.act.mode==='sleep'&&(S.temp<35.3||S.health<12||S.water<4)){G.act=null;$('#act').hidden=true;toast('Du schreckst aus dem Schlaf hoch.')}else if(G.act.done>=G.act.total-1e-6){const f=G.act.fn;G.act=null;$('#act').hidden=true;f&&f()}}
   ud.armR.rotation.x=Math.sin(now*.012)*.6-.6;ud.armL.rotation.x=Math.sin(now*.012+1)*.3-.3;ENV.brush=false}
- else{let vx=0,vz=0;const kf=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),ks=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ else{let vx=0,vz=0;let kf=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),ks=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mag=1;
+  if(stick.on){kf=-stick.y;ks=stick.x;mag=Math.max(.35,Math.min(1,Math.hypot(stick.x,stick.y)/.85))}
   if(kf||ks){G.moveTo=null;G.pending=null;vx=-Math.sin(G.yaw)*kf+Math.cos(G.yaw)*ks;vz=-Math.cos(G.yaw)*kf-Math.sin(G.yaw)*ks}
   else if(G.moveTo){const dx=G.moveTo.x-pp.x,dz=G.moveTo.z-pp.z,d=Math.hypot(dx,dz);if(d<.2){G.moveTo=null;if(G.pending){const o=G.pending;G.pending=null;faceTo((o.mobile||o.t==='crab')&&o.g?o.g.position.x:o.x,(o.mobile||o.t==='crab')&&o.g?o.g.position.z:o.z);openObj(o)}}else{vx=dx/d;vz=dz/d}}
   const l=Math.hypot(vx,vz);const bs=near(pp.x,pp.z,2.3,e=>e.t==='brush'&&e.res.dense>0);ENV.brush=bs.length>0;const hc=H(pp.x,pp.z);ENV.swim=!G.raft&&depthAt(pp.x,pp.z)>1.1;ENV.wade=!G.raft&&(hc<.05||(inCrater(pp.x,pp.z)&&hc<LAKE_Y)||streamDist(pp.x,pp.z)<1.5);
   if(l>0){vx/=l;vz/=l;let sp=ENV.run&&S.energy>15?3.6:1.5;if(ENV.brush)sp*=.35;if(ENV.wade)sp*=.5;if(wt()>cap())sp*=.55;if(S.energy<10)sp*=.6;if(ENV.swim)sp=S.energy<10?.5:.8;if(G.raft)sp=ENV.run?2.6:1.9;
-   const step=sp*dt,px=pp.x,pz=pp.z;let nx=px+vx*step,nz=pz+vz*step;
+   // Gehtempo wächst mit dem Zeitfluss (2-fach Zeit = doppelt so schnell laufen), damit Wege in Spielzeit gleich lang dauern.
+   // In Teilschritten von höchstens 35 cm, sonst rutscht die Figur bei hohem Tempo durch Stämme.
+   let total=sp*mag*dt*G.speed;if(G.moveTo&&!kf&&!ks)total=Math.min(total,Math.hypot(G.moveTo.x-pp.x,G.moveTo.z-pp.z));
+   const nsub=Math.max(1,Math.ceil(total/.35)),step=total/nsub;
+   for(let si=0;si<nsub;si++){const px=pp.x,pz=pp.z,hs=H(px,pz);let nx=px+vx*step,nz=pz+vz*step;
    if(!canStep(nx,nz,px,pz)){if(canStep(px+vx*step,pz,px,pz)){nz=pz}else if(canStep(px,pz+vz*step,px,pz)){nx=px}else{nx=px;nz=pz}}
-   if(nx!==px||nz!==pz){const dh=H(nx,nz)-hc;if(dh>0&&!ENV.swim&&!G.raft){const f=1/(1+dh/step*1.1);nx=px+(nx-px)*f;nz=pz+(nz-pz)*f}pp.x=nx;pp.z=nz;moving=true;player.rotation.y=Math.atan2(vx,vz)}
-   else if(G.moveTo){G.moveTo=null;if(G.pending&&dist(G.pending,ppos())<reachOf(G.pending)+3){const o=G.pending;openObj(o)}G.pending=null}}
-  simulate(dt*G.speed/60,ENV.swim?'swim':moving?'walk':'idle');walkT+=moving?dt*(ENV.run?13:8):0;const sw=moving?Math.sin(walkT)*.6:0;ud.legL.rotation.x=sw;ud.legR.rotation.x=-sw;ud.armL.rotation.x=-sw*.7;ud.armR.rotation.x=sw*.7;
+   if(nx!==px||nz!==pz){const dh=H(nx,nz)-hs;if(dh>0&&!ENV.swim&&!G.raft){const f=1/(1+dh/step*1.1);nx=px+(nx-px)*f;nz=pz+(nz-pz)*f}pp.x=nx;pp.z=nz;moving=true;player.rotation.y=Math.atan2(vx,vz)}
+   else{if(G.moveTo&&!moving){G.moveTo=null;if(G.pending&&dist(G.pending,ppos())<reachOf(G.pending)+3){const o=G.pending;openObj(o)}G.pending=null}break}}}
+  simulate(dt*G.speed/60,ENV.swim?'swim':moving?'walk':'idle');walkT+=moving?dt*(ENV.run?13:8)*Math.sqrt(G.speed):0;const sw=moving?Math.sin(walkT)*.6:0;ud.legL.rotation.x=sw;ud.legR.rotation.x=-sw;ud.armL.rotation.x=-sw*.7;ud.armR.rotation.x=sw*.7;
   swimT+=((ENV.swim&&moving?1:0)-swimT)*Math.min(1,dt*3);
   if(ENV.swim){const t=now*.004*(moving?1:.45);ud.armL.rotation.x=-t;ud.armR.rotation.x=-t-Math.PI;ud.legL.rotation.x=Math.sin(t*3)*.3;ud.legR.rotation.x=-Math.sin(t*3)*.3;if(S.torch>0){S.torch=0;toast('Deine Fackel ist im Wasser erloschen.')}}
   else if(G.raft){ud.legL.rotation.x=ud.legR.rotation.x=-1.4;const t=now*.004;ud.armL.rotation.x=ud.armR.rotation.x=moving?Math.sin(t*2)*.7-.8:-.5}
@@ -70,7 +78,7 @@ if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
   const cb=$('#ctx');if(G.ctxRaft){cb.hidden=false;if(cb.dataset.m!=='raft'){cb.dataset.m='raft';cb.textContent='Vom Floß absteigen'}}else if(G.ctxBrush){cb.hidden=false;const m=S.inv.steinbeil?5:8;if(cb.dataset.m!==String(m)){cb.dataset.m=m;cb.textContent='Dickicht durchschlagen · '+m+' min'}}else cb.hidden=true;
   tHud-=dt;if(tHud<=0){tHud=.2;hud();growHair((S.t-480)/1440)}}}
 if(G.placing){const def=SD[G.placing.t],dd=def.r+1.6,f=player.rotation.y,x=pp.x+Math.sin(f)*dd,z=pp.z+Math.cos(f)*dd;G.placing.x=x;G.placing.z=z;G.placing.g.position.set(x,def.water===2?.05:H(x,z),z);G.placing.g.rotation.y=G.placing.rot;const why=placeOK(def,x,z);if(why!==G.placing.why){G.placing.why=why;ghostMat.color.setHex(why?0xff5a4a:0x9fd36b,THREE.LinearSRGBColorSpace);$('#pl-ok').disabled=!!why;$('#pl-why').textContent=why||'Passt. Mit Laufen verschiebst du den Platz.'}}
-if(S&&!S.dead&&!G.paused){updFauna(dt,now);if(lastCharge){clearCharge();S.health=Math.max(1,S.health-10);injure(1);toast('Das Wildschwein rammt dich und reißt dich von den Beinen.')}}
+if(S&&!S.dead&&!G.paused){updFauna(dt*G.speed,now);if(lastCharge){clearCharge();S.health=Math.max(1,S.health-10);injure(1);toast('Das Wildschwein rammt dich und reißt dich von den Beinen.')}}
 for(const c of crabs){const show=c.res.alive>0&&Math.hypot(c.x-pp.x,c.z-pp.z)<90;c.g.visible=show;if(show){const t=now*.0004+c.x;const x=c.x+Math.sin(t)*1.8,z=c.z+Math.cos(t*1.3)*1.3;if(H(x,z)>.1){c.g.position.set(x,H(x,z),z);c.g.rotation.y=t*2}}}
 stormK+=((storming()?1:stormWarn()?.35:0)-stormK)*Math.min(1,dt*.25);uStorm.value=stormK;
 const hr=S?hourOf(S.t):9,ang=(hr-6)/12*Math.PI,el=Math.sin(ang),rn=S&&S.rain?1:0,cl=S&&S.cloudy?1:0,dayC=clamp(el*1.6,0,1),day=dayC*(1-stormK*.35),dusk=clamp(1-Math.abs(el)*3.2,0,1)*(1-rn*.7),tt=now*.001;T0.value=tt;
@@ -84,7 +92,7 @@ stars.visible=day<.5;starOp.value=clamp(1-day*2.2,0,1)*(1-rn)*(1-cl*.6);stars.po
 if(el>-.08){uSpecDir.value.copy(_sd);uSpecCol.value.copy(_sc).multiplyScalar(day*(1-rn)*(1-cl*.5))}else{uSpecDir.value.copy(_md);uSpecCol.value.copy(MOON).multiplyScalar(.55*(1-rn)*(1-cl*.5)*smooth(-.08,-.25,el))}uCaustic.value=day*(1-rn*.85)*(1-cl*.5);WU.uHor.value.copy(_fog);WU.uZen.value.copy(_zen);WU.uLight.value=.1+.9*day*(1-rn*.4);
 cloudCol.value.copy(CLD.night).lerp(CLD.day,day).lerp(HZ.dusk,dusk*.45);if(rn)cloudCol.value.multiplyScalar(.55);cloudOp.value=clamp(.5+cl*.3+rn*.5,0,1);cloudOfs.value.set(tt*.0016,tt*.0007);
 WIND.value=1+rn*1.6+cl*.3+stormK*2.4;terrainMat.roughness=.96-wetG*.42;terrainMat.color.setScalar(1-wetG*.25);
-updShip();
+updShip();updSelect(dt);updRadial();if(!G.pending&&!radialOpen()&&highlighted())clearHighlight();
 let fl=null,fd=99;for(const s of structs)if((s.t==='fire'||s.t==='signal')&&s.fl){const B=s.big?2.4:1;s.flame.visible=!!s.burning;const d=dist(s,pp);if(s.burning&&d<90){if(d<fd){fd=d;fl=s}s.fl.forEach((sp,i)=>{const k=.75+.25*Math.sin(tt*9+i*1.7)+.1*Math.sin(tt*23+i);sp.scale.set(.55*k*B,(1+(i%2)*.35)*k*B,1);sp.position.y=(.38+.1*Math.sin(tt*7+i))*B});s.sm.forEach((sp,i)=>{const p=(tt*.22+i/s.sm.length)%1;sp.position.set(Math.sin(i*2+tt*.5)*.3*p*B,.9+p*(s.big?24:3.6),Math.cos(i*1.3+tt*.4)*.3*p*B);sp.scale.setScalar((.5+p*2.4)*(s.big?3.2:1));sp.material.opacity=(s.big?.38:.2)*(1-p)*(rn?.5:1)})}}
 if(fl){fireLight.position.set(fl.x,H(fl.x,fl.z)+1,fl.z);fireLight.intensity=(2.4+Math.sin(now*.02)*.35+Math.sin(now*.047)*.25)*(1-day*.7)*POINT_GAIN}else fireLight.intensity=0;
 const tOn=!!(S&&S.torch>0);torchM.visible=tOn;if(tOn){const f=torchM.userData.f;f.scale.set(.38+.05*Math.sin(tt*11),.55+.08*Math.sin(tt*13),1);f.getWorldPosition(_tv);torchLight.position.copy(_tv);torchLight.intensity=(2+Math.sin(tt*17)*.2)*(1-day*.7)*POINT_GAIN}else torchLight.intensity=0;

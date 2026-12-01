@@ -5,7 +5,7 @@
    LAYOUT: Spielfeld randlos, Werte oben, Werkzeugleiste unten, Blätter fahren von unten herein. */
 :root{color-scheme:dark;--ink:#f1e6cf;--dim:#b9ad94;--panel:rgba(16,28,25,.84);--line:rgba(241,230,207,.14);--ember:#ff8a3d;--ok:#9fd36b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body.pre .top,body.pre #dock,body.pre .cam{visibility:hidden}
+body.pre .top,body.pre #dock,body.pre .cam,body.pre #stick{visibility:hidden}
 html,body{margin:0;height:100%;background:#0b1622;color:var(--ink);font:15px/1.4 "Barlow Semi Condensed",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
@@ -79,3 +79,22 @@ button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim);font-size:16px}
 @media(max-width:600px){.top{grid-template-columns:auto minmax(0,1fr)}.env{grid-column:1/-1;grid-template-columns:repeat(3,auto);justify-content:start;gap:12px;text-align:left}.env div{display:flex;gap:5px;align-items:baseline}#dock .btn{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}.bar em{transition:none}}
+
+/* Phase 3+: Bewegungs-Joystick (nur Touch) */
+#stick{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 126px);width:112px;height:112px;border-radius:50%;background:rgba(16,28,25,.38);border:1px solid var(--line);touch-action:none;display:grid;place-items:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#stick i{width:48px;height:48px;border-radius:50%;background:rgba(241,230,207,.82);box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;transition:background .15s}
+#stick.on i{background:var(--ember)}
+@media(pointer:coarse){#toasts{bottom:calc(env(safe-area-inset-bottom) + 250px)}}
+/* Kreis-Optionen am gewählten Objekt */
+#radial{position:fixed;inset:0;pointer-events:none}
+.ropt{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;background:var(--panel);border:1.5px solid rgba(255,138,61,.8);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px;text-align:center;pointer-events:auto;font-size:11.5px;line-height:1.15;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);animation:rin .16s ease-out both;transition:transform .1s}
+.ropt span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+.ropt small{color:var(--dim);font-size:10.5px}
+.ropt.off{border-color:var(--line);color:var(--dim)}
+.ropt:active{transform:scale(.94)}
+.rclose{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(16,28,25,.55);border:1px solid var(--line);pointer-events:auto;font-size:20px;color:var(--ink)}
+.rhead{position:absolute;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;width:max-content;max-width:min(82vw,300px);text-align:center;pointer-events:none;animation:rin .16s ease-out both}
+.rhead b{display:block;font-size:14px}.rhead small{display:block;color:var(--dim);font-size:12px}
+@keyframes rin{from{opacity:0;transform:scale(.85)}}
+.rhead{animation-name:rinh}@keyframes rinh{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ropt,.rhead{animation:none}}

@@ -1,17 +1,17 @@
 // Materialien. Vegetation und Gelände sind in TSL geschrieben (ersetzt die onBeforeCompile-Shader des Prototyps)
 // und laufen damit unter WebGPU und WebGL 2 gleich.
 import * as THREE from 'three/webgpu';
-import { Fn, If, Discard, attribute, texture, positionLocal, positionWorld, normalViewGeometry, materialColor, materialRoughness, vec2, vec3, sin, cos, mix, min, exp, smoothstep } from 'three/tsl';
+import { Fn, If, Discard, attribute, texture, positionLocal, positionWorld, normalViewGeometry, materialColor, materialRoughness, uv, vertexColor, vec2, vec3, sin, cos, mix, min, exp, smoothstep } from 'three/tsl';
 import { TX } from './textures.js';
 import { C, uP, uR, T0, WIND } from './renderer.js';
 import { oceanAt, eFrom, SWASH_H, uCaustic } from './ocean.js';
 
-export let vegMat, terrainMat, farMat, SMAT;
+export let vegMat, vegHlMat, terrainMat, farMat, SMAT;
 
 // Vegetation: ein Material für alle Pflanzen eines Chunks. Wind verschiebt jede Ecke nach ihrem Windgewicht aw
 // (Stamm 0, Blattspitzen bis 1). Der Schattenpass übernimmt positionNode, Karte und alphaTest automatisch,
 // Schatten wehen also mit und haben die Blattform (im Prototyp brauchte es dafür ein eigenes Tiefenmaterial).
-function vegetationMaterial() {
+function vegetationMaterial(hl = false) {
   const m = new THREE.MeshStandardNodeMaterial({ vertexColors: true, map: TX.atlas, alphaTest: .45, side: THREE.DoubleSide, roughness: .95, metalness: 0, envMapIntensity: .7 });
   const aw = attribute('aw', 'float');
   const p = positionLocal;
@@ -19,6 +19,8 @@ function vegetationMaterial() {
   m.positionNode = p.add(vec3(sin(ph), sin(ph.mul(1.31)).mul(.35), cos(ph.mul(.83))).mul(aw.mul(.07).mul(WIND)));
   // Kronen nutzen Kugelnormalen. Auf Rückseiten nicht umdrehen, sonst werden Blätter fleckig (wie im Prototyp).
   m.normalNode = normalViewGeometry;
+  // Hervorhebung eines gewählten Objekts (render/select.js): gleiche Form und gleicher Wind, aber aufgehellt.
+  if (hl) { m.emissiveNode = texture(TX.atlas, uv()).rgb.mul(vertexColor()).mul(.5); m.depthFunc = THREE.LessEqualDepth }
   return m;
 }
 
@@ -49,7 +51,7 @@ function terrainMaterial(far) {
 }
 
 export function initMaterials() {
-  vegMat = vegetationMaterial();
+  vegMat = vegetationMaterial(); vegHlMat = vegetationMaterial(true);
   terrainMat = terrainMaterial(false);
   farMat = terrainMaterial(true);
   const S_ = (c, map, o = {}) => new THREE.MeshStandardMaterial({ color: C(c), map: map || null, roughness: o.r ?? .9, metalness: 0, side: o.ds ? THREE.DoubleSide : THREE.FrontSide, transparent: !!o.tr, opacity: o.op ?? 1 });
