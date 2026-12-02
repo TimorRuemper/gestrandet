@@ -130,7 +130,12 @@ export function initAudio() {
   if (ctx) { if (ctx.state === 'suspended' && soundOn) ctx.resume(); return }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return; // kein WebAudio: Spiel läuft stumm
+  // iOS: ohne diese Angabe schaltet der Lautlos-Schalter WebAudio stumm (Safari 17+).
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (e) { }
   ctx = new AC();
+  // iOS hält den Kontext nach Anruf, Sperrbildschirm oder App-Wechsel an ('interrupted'); erst eine Berührung darf ihn wieder starten.
+  const wake = () => { if (ctx.state !== 'running' && soundOn && !paused) ctx.resume() };
+  addEventListener('pointerdown', wake); addEventListener('touchend', wake); addEventListener('keydown', wake);
   // Kette: alles → master (an/aus) → duck (Schlaf) → Kompressor (glättet Häufungen) → Begrenzer (Donner) → Ausgang
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = .01; comp.release.value = .25;
   const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .1;
@@ -155,7 +160,8 @@ export function setSound(on) {
   master.gain.setTargetAtTime(on ? VOL : 0, ctx.currentTime, .08);
   if (!on) setTimeout(() => { if (!soundOn) ctx.suspend() }, 400);
 }
-export function pauseAudio(p) { if (!ctx) return; if (p) ctx.suspend(); else if (soundOn) ctx.resume() }
+let paused = false;
+export function pauseAudio(p) { paused = p; if (!ctx) return; if (p) ctx.suspend(); else if (soundOn) ctx.resume() }
 
 const set = (p, v, tc = .4) => p.setTargetAtTime(v, ctx.currentTime, tc);
 
