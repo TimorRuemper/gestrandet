@@ -38,4 +38,4 @@ Sources:         Palm-Cove-Vorschauvideo (3ditions.com/notify/palm-cove), Phase-
 | Lagunengrund | `render/chunks.js` (tsplat) | dunkle Flecken (Fels, Seegras) im Flachwasser |
 | Palmen | `render/templates.js` | geschwungene glatte Stämme mit Ringwülsten, volle Kronen, hängende tote Wedel |
 | Stimmung | `render/renderer.js` | Farbkorrektur (Hoch, Mittel), Höhennebel, Sonnen- und Mondglitzern |
-| Godrays | | nicht umgesetzt: Lichtstrahlen per Raymarching über die Schattenkarte kosten pro Pixel viel, auf dem Handy zu teuer; Dunst und Glühen tragen die Stimmung. Später höchstens auf Hoch |
+| Godrays | `render/godrays.js`, `renderer.js` | nur auf Hoch (`rays` in `QS`): Himmelsmaske (leere Tiefe, über dem Horizont, nach Sonnenwinkel gewichtet) und radiale Unschärfe zur Sonne mit 24 Proben, beides in Viertelauflösung; nach dem Tonemapping als Screen-Überblendung, über dem Himmel selbst halb so stark. Aus bei Nacht, Regen, Sturm, gedämpft bei Wolken, ausgeblendet, wenn die Sonne hinter der Kamera steht. Mittel und Niedrig bauen nichts davon. Prüfung: `tools/godrays.mjs` |

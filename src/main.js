@@ -4,6 +4,8 @@ import { $, store } from './core/util.js';
 import { SAVE, BEST, AUTO } from './config.js';
 import { initRenderer, setupPost, resize, renderer, isWebGPU, scene, camera, pipeline } from './render/renderer.js';
 import { buildTextures, loadPhotos } from './render/textures.js';
+import { RAYS } from './render/godrays.js';
+import { buildTextures } from './render/textures.js';
 import { initMaterials } from './render/materials.js';
 import { buildTemplates, TPL } from './render/templates.js';
 import { indexEntities, updChunks, buildChunk, chunkOf, chunks, rebuildAll, buildFar } from './render/chunks.js';
@@ -63,6 +65,6 @@ const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)
   window.__g = {
     TPL, snap: () => camT.copy(player.position), updChunks, buildChunk, chunkOf, ENV, explore: () => explored.fill(1), camera, E, ET, rebuildAll, openMap,
     setView: (y, p, z) => { G.yaw = y; G.pitch = p; G.zoom = z }, structs, chunks, player, makeStruct, openObj, simulate, give, newGame, saveGame, loadGame, SPAWN, H,
-    get S() { return S }, get act() { return G.act }, G, pick, renderer, scene, get composer() { return pipeline }, backend: isWebGPU ? 'WebGPU' : 'WebGL2', animals, piles, addPile, structActs
+    get S() { return S }, get act() { return G.act }, G, pick, renderer, scene, get composer() { return pipeline }, backend: isWebGPU ? 'WebGPU' : 'WebGL2', RAYS, animals, piles, addPile, structActs
   };
 })();

@@ -46,6 +46,7 @@ src/
     generate.js           scatter, Objektliste E, Raster, SPAWN                                     (04)
   render/
     renderer.js           WebGPURenderer, Szene, Kamera, Licht, globale Uniforms, Bloom
+    godrays.js            Lichtstrahlen als Screen-Space-Effekt, nur auf Hoch (Prüfung: tools/godrays.mjs)
     textures.js           prozedurale Texturen, Blatt-Atlas                                         (01)
     materials.js          Vegetation (Wind) und Gelände-Splatting in TSL, Baumaterialien            (01)
     templates.js          Pflanzen- und Steinvorlagen                                               (02)

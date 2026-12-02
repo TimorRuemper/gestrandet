@@ -21,7 +21,7 @@ Das Spiel ist ein Vite-Projekt mit three.js 0.187, `WebGPURenderer` (automatisch
 - **Echtzeit als Standard-Zeitfluss** (1 Spieltag = 24 h). Wählbar: Echtzeit, 2x, 3x, 4x (geändert auf Timors Wunsch, 1.12.2026: vorher 6x, 12x, 30x). Die Figur läuft proportional zum Zeitfluss schneller. Arbeiten und Schlaf werden immer vorgespult (12 bzw. 120 Spielminuten pro Sekunde).
 - **Touch-Steuerung** (1.12.2026): Bewegungs-Joystick links unten, Tippen zum Hinlaufen mit kurz aufleuchtendem Zielpunkt, gewählte Objekte werden heller, Aktionen erscheinen als Kreise um das Objekt (über sechs Aktionen weiter als Blatt).
 - **Pause** jederzeit, automatisch beim Tab-Wechsel.
-- **Bauen wie Sons of the Forest** (2.12.2026): drei Stufen, Äste (Notdach, Feuerstelle, Hocker), Stangen (Unterstand, Stuhl, Pfahlhütte), Baumstämme (Blockhütte, Bank; Fällen nur mit Steinbeil). Platzieren stellt einen durchscheinenden Bauplan hin, Material wird schrittweise eingelegt, auch von Haufen in 6 m Umkreis. Stabilität bestimmt den Sturmschaden, Dichtheit den Regenschutz, Wedeldächer trocknen aus. Den Biegsamen Ast gibt es nicht mehr. Kein Werkzeugverschleiß (vorerst).
+- **Bauen wie Sons of the Forest** (2.12.2026): drei Stufen, Äste (Notdach, Feuerstelle, Hocker), Stangen (Unterstand, Stuhl, Pfahlhütte), Baumstämme (Blockhütte, Bank; Fällen nur mit Steinbeil). Platzieren stellt einen durchscheinenden Bauplan hin, Material wird schrittweise eingelegt, auch von Haufen in 6 m Umkreis. Stabilität bestimmt den Sturmschaden, Dichtheit den Regenschutz, Wedeldächer trocknen aus. Seit 2.12.2026 abgemildert: Sturm nutzt Bauten ab (Zustand, Ausbessern), höchstens eine Böe je Sturm reißt einen Abschnitt ab. Binden geht mit Liane, Schnur oder Pflanzenfasern (weniger stabil). Den Biegsamen Ast gibt es nicht mehr. Kein Werkzeugverschleiß (vorerst).
 - **Ablegen statt Wegwerfen** (2.12.2026): Gegenstände landen als Haufen am Boden und lassen sich wieder aufheben.
 - **Inselmaßstab real:** ca. 1,2 km breit, Gehen 1,5 m/s, Rennen 3,6 m/s, Dickicht bremst auf 35 %.
 - **Vorbild Tikopia (Salomonen):** erloschener Vulkan mit brackigem Kratersee, Saumriff, Klippen. Maßstäblich verkleinert (Original 4,6 km², ca. 380 m hoch).
@@ -63,6 +63,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 - Fotos (2.12.2026, CC0 Poly Haven, `docs/ASSETS.md`): Sand mit Windrippeln und nasser Streifen an der Wasserlinie als Detail- und Normalenkarten im Gelände-Shader (nicht auf Niedrig), Palmrinde mit Ringen als Atlas-Kachel 11. Sand-Fotos laufen ohne sRGB-Umrechnung als Faktor wie die alte Detailtextur.
 - Gras: InstancedBufferGeometry, bis 150.000 Halme in einem Fenster um die Figur, Höhe und Dichte aus einer Höhentextur, Wind, Halme biegen sich von der Figur weg.
 - Bloom nur auf Hoch (EffectComposer, UnrealBloomPass).
+- Godrays nur auf Hoch (2.12.2026, `render/godrays.js`): Himmelsmaske und radiale Unschärfe zur Sonne in Viertelauflösung, nach dem Tonemapping per Screen-Überblendung aufgelegt. Mittel und Niedrig bauen nichts davon.
 - Feuer und Fackel als additive Sprites mit Rauch.
 - Neu in Phase 2: Meer als radiales Netz um die Kamera mit Wellenhöhe aus dem Compute-Feld, Dünung, die aufs Riff läuft und bricht, Schaum dahinter, Strandbrandung mit Schaumkante (`render/ocean.js`, `render/water.js`); Absorption, Kaustiken, nasser glänzender Sand und Riffflecken auf dem Grund (`render/materials.js`, `tsplat`); neue Palmen (`render/templates.js`); Farbkorrektur auf Hoch und Mittel, Höhennebel (`scene.fogNode`), Sonnen- und Mondglitzern.
 - Neu in Phase 1: Wellenfeld per Compute-Shader (Wasser liest es), Gras per Compute-Shader (Position, Höhe, Dichte, Wind, Niedertreten mit langsamem Aufrichten), Sterne als instanzierte Sprites (WebGPU kennt nur 1-px-Punkte), Bloom über `RenderPipeline`, Shader werden beim Laden vorübersetzt.
@@ -92,6 +93,11 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 2. Palmen: geschwungene Stämme mit Ringwülsten, volle Kronen, abgestorbene Wedel.
 3. Stimmung: Farbkorrektur, Höhennebel, Sonnenglitzern, eventuell Godrays.
 4. Echte CC0-Assets prüfen (Poly Haven, Quaternius, Kenney), mit Lizenzangabe. Eingebaut 2.12.2026: Sand, nasser Sand und Palmrinde von Poly Haven (`public/tex/`, 623 KB).
+### Phase 2: Optik Richtung Palm Cove (umgesetzt 1.12.2026, Godrays 2.12.2026 auf Hoch, Asset-Einbau offen; Brief: `docs/OPTIK.md`, Assets: `docs/ASSETS.md`)
+1. Wasser: Wellengeometrie, brechende Brandung am Riff, Schaumspuren, Kaustiken auf dem Grund, nasser glänzender Sand an der Wasserlinie.
+2. Palmen: geschwungene Stämme mit Ringwülsten, volle Kronen, abgestorbene Wedel.
+3. Stimmung: Farbkorrektur, Höhennebel, Sonnenglitzern, Godrays (nur Hoch).
+4. Echte CC0-Assets prüfen (Poly Haven, Quaternius, Kenney), mit Lizenzangabe.
 
 ### Phase 3: Spiel (umgesetzt 1.12.2026, Werte in `docs/SYSTEME.md`; Ton am 2.12.2026 aus ElevenLabs-Aufnahmen, prozedural als Rückfall)
 Tiere und Jagd, verderbliche Nahrung, Stürme, Schwimmen und Floß, Sound (ElevenLabs, Flow „Gestrandet Sound“), Rettungs-Modus mit Signalfeuer.
