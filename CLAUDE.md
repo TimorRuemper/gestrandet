@@ -62,6 +62,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 - Bäume seit 2.12.2026 aus einem Baumgenerator nach EZ-Tree (`render/treegen.js`, Artikel „Fractals to Forests“, Codrops): rekursive, knorrige Äste mit Rinde, Blattzweige als gekreuzte Flächen. Atlas 1024 × 2048, neue Kacheln 16/17 (Blattzweige), 18/19 (Rinde). Regenwaldbaum etwa 1300 Dreiecke nah, 230 in LOD 1; Urwaldriese 1700. Blätter in den Büscheln (Gebüsch, Strandeibisch) jetzt schattiert.
 - Gras: InstancedBufferGeometry, bis 150.000 Halme in einem Fenster um die Figur, Höhe und Dichte aus einer Höhentextur, Wind, Halme biegen sich von der Figur weg.
 - Bloom nur auf Hoch (EffectComposer, UnrealBloomPass).
+- Godrays nur auf Hoch (2.12.2026, `render/godrays.js`): Himmelsmaske und radiale Unschärfe zur Sonne in Viertelauflösung, nach dem Tonemapping per Screen-Überblendung aufgelegt. Mittel und Niedrig bauen nichts davon.
 - Feuer und Fackel als additive Sprites mit Rauch.
 - Neu in Phase 2: Meer als radiales Netz um die Kamera mit Wellenhöhe aus dem Compute-Feld, Dünung, die aufs Riff läuft und bricht, Schaum dahinter, Strandbrandung mit Schaumkante (`render/ocean.js`, `render/water.js`); Absorption, Kaustiken, nasser glänzender Sand und Riffflecken auf dem Grund (`render/materials.js`, `tsplat`); neue Palmen (`render/templates.js`); Farbkorrektur auf Hoch und Mittel, Höhennebel (`scene.fogNode`), Sonnen- und Mondglitzern.
 - Neu in Phase 1: Wellenfeld per Compute-Shader (Wasser liest es), Gras per Compute-Shader (Position, Höhe, Dichte, Wind, Niedertreten mit langsamem Aufrichten), Sterne als instanzierte Sprites (WebGPU kennt nur 1-px-Punkte), Bloom über `RenderPipeline`, Shader werden beim Laden vorübersetzt.
@@ -86,10 +87,10 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 5. Git einrichten, Hosting (GitHub Pages, Netlify oder Vercel), Test am iPhone im WLAN.
 6. Spielstände kompatibel halten oder Migrationspfad anbieten.
 
-### Phase 2: Optik Richtung Palm Cove (umgesetzt 1.12.2026, Godrays und Asset-Einbau offen; Brief: `docs/OPTIK.md`, Assets: `docs/ASSETS.md`)
+### Phase 2: Optik Richtung Palm Cove (umgesetzt 1.12.2026, Godrays 2.12.2026 auf Hoch, Asset-Einbau offen; Brief: `docs/OPTIK.md`, Assets: `docs/ASSETS.md`)
 1. Wasser: Wellengeometrie, brechende Brandung am Riff, Schaumspuren, Kaustiken auf dem Grund, nasser glänzender Sand an der Wasserlinie.
 2. Palmen: geschwungene Stämme mit Ringwülsten, volle Kronen, abgestorbene Wedel.
-3. Stimmung: Farbkorrektur, Höhennebel, Sonnenglitzern, eventuell Godrays.
+3. Stimmung: Farbkorrektur, Höhennebel, Sonnenglitzern, Godrays (nur Hoch).
 4. Echte CC0-Assets prüfen (Poly Haven, Quaternius, Kenney), mit Lizenzangabe.
 
 ### Phase 3: Spiel (umgesetzt 1.12.2026, Werte in `docs/SYSTEME.md`; Ton am 2.12.2026 aus ElevenLabs-Aufnahmen, prozedural als Rückfall)
