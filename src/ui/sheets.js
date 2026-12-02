@@ -2,7 +2,7 @@
 import { $, store } from '../core/util.js';
 import { BEST, SAVE } from '../config.js';
 import { ET } from '../world/types.js';
-import { S, G, SPEEDS, have, take, give, wt, cap, hourOf } from '../game/state.js';
+import { S, G, SPEEDS, have, take, give, wt, cap, hourOf, invN } from '../game/state.js';
 import { IT, CONT, RECIPES, lifeOf, whereFrom } from '../game/items.js';
 import { takeFresh, putFresh, syncFresh, hoursLeft } from '../game/fresh.js';
 import { SD, useOf, baseReq } from '../game/structures.js';
@@ -23,7 +23,7 @@ $('#sh-x').onclick=closeSheet;sheet.addEventListener('pointerdown',e=>{if(e.targ
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const fmt1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
 // Materialangaben sind antippbar und sagen, woher das Material kommt (whereFrom).
-const reqHtml=req=>Object.entries(req||{}).filter(([,v])=>v>0).map(([k,v])=>`<button class="reqb ${(S.inv[k]||0)>=v?'yes':'no'}" data-k="${k}" aria-label="${esc(IT[k].n)} ${S.inv[k]||0} von ${v}, woher?">${esc(IT[k].n)} ${S.inv[k]||0}/${v}</button>`).join('');
+const reqHtml=req=>Object.entries(req||{}).filter(([,v])=>v>0).map(([k,v])=>`<button class="reqb ${invN(k)>=v?'yes':'no'}" data-k="${k}" aria-label="${esc(IT[k].n)} ${invN(k)} von ${v}, woher?">${esc(IT[k].n)} ${invN(k)}/${v}</button>`).join('');
 // Reihenfolge der Listen: das Wichtigste zuerst, in Gruppen mit Überschrift. Nicht zugeordnete Einträge landen unter „Weiteres“.
 const grouped=(groups,items,key,toRow)=>{const out=[],used=new Set();for(const[title,keys]of groups){const it=items.filter(x=>keys.includes(key(x))).sort((a,b)=>keys.indexOf(key(a))-keys.indexOf(key(b)));if(!it.length)continue;out.push({sec:title});for(const x of it){used.add(x);out.push(toRow(x))}}const rest=items.filter(x=>!used.has(x));if(rest.length){out.push({sec:'Weiteres'});rest.forEach(x=>out.push(toRow(x)))}return out};
 const CRAFT_GROUPS=[['Zuerst: Schnur und Feuer',['Schnur aus Pflanzenfasern','Schnur aus Rindenbast','Schnur aus Kokosfasern','Zunder aus Kokosfasern','Zunder aus Pflanzenfasern','Feuerbohrer bauen']],['Baumaterial',['Stange aus Ästen binden','Stange aus Bambus binden','Seil schlagen','Pflock schnitzen','Matte flechten']],['Werkzeuge und Waffen',['Steinbeil bauen','Holzspeer schnitzen','Fackel binden','Obsidianspeer bauen']],['Gefäße und Tragen',['Bambusgefäß schneiden','Tontopf formen','Tragekorb flechten']]];
@@ -48,7 +48,7 @@ for(const k of Object.keys(S.inv)){const it=IT[k],n=S.inv[k];let r={label:it.n+'
 for(const[t,a]of[['Essen und Trinken',eat],['Werkzeuge',tools],['Material',mat]])if(a.length)rows.push({sec:t},...a);
 openSheet('Tasche','Last '+fmt1(wt())+' von '+cap()+' kg'+(S.torch?' · Fackel brennt noch '+Math.round(S.torch)+' min':''),rows,'inv')}
 // Wiederholen: „×3“ macht dasselbe Rezept mehrmals hintereinander, so oft das Material reicht (höchstens 5).
-const times=req=>{let n=0;while(n<5&&Object.entries(req).every(([k,v])=>(S.inv[k]||0)>=v*(n+1)))n++;return n};
+const times=req=>{let n=0;while(n<5&&Object.entries(req).every(([k,v])=>invN(k)>=v*(n+1)))n++;return n};
 function craft(c,n){startAction(c.n+(n>1?' ×'+n:''),c.min*n,()=>{let m=0;for(let i=0;i<n&&have(c.req);i++){take(c.req);for(const[k,v]of Object.entries(c.out))give(k,v);m++}if(m)toast('Fertig: '+(m>1?m+'× ':'')+Object.keys(c.out).map(k=>IT[k].n).join(', '))})}
 export function openCraft(){openSheet('Werken','Mit dem Messer, Stück für Stück. Die Zeit wird dabei vorgespult. Stangen gibt es am schnellsten, wenn du einen Jungbaum im Regenwald kappst.',grouped(CRAFT_GROUPS,RECIPES,c=>c.n,c=>{const n=times(c.req);return{label:c.n,sub:c.d,req:c.req,min:c.min,ok:n>0,run:()=>craft(c,1),...(n>1?{run2:()=>craft(c,n),btn2:'×'+n,lab2:c.n+', '+n+'-mal hintereinander'}:{})}}),'craft')}
 const minOf=t=>SD[t].stages.slice(0,useOf(t)).reduce((a,st)=>a+st.min,0);

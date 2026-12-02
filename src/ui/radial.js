@@ -6,7 +6,7 @@ import { $ } from '../core/util.js';
 import { camera } from '../render/renderer.js';
 import { highlight, clearHighlight } from '../render/select.js';
 import { whereFrom } from '../game/items.js';
-import { S } from '../game/state.js';
+import { S, invN } from '../game/state.js';
 import { toast } from './hud.js';
 
 const box = $('#radial'), v = new THREE.Vector3();
@@ -30,7 +30,7 @@ export function closeRadial() {
   cur = null; rows = []; box.hidden = true; box.innerHTML = ''; clearHighlight();
 }
 
-const missing = r => Object.entries(r.req || {}).filter(([k, n]) => (S.inv[k] || 0) < n).map(([k, n]) => `${S.inv[k] || 0}/${n} ${whereFrom(k)}`).join('. ');
+const missing = r => Object.entries(r.req || {}).filter(([k, n]) => invN(k) < n).map(([k, n]) => `${invN(k)}/${n} ${whereFrom(k)}`).join('. ');
 box.addEventListener('click', e => {
   if (e.target.closest('.rclose')) { closeRadial(); return }
   const b = e.target.closest('.ropt'); if (!b) return;

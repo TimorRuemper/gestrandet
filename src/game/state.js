@@ -3,7 +3,7 @@
 // G hält Sitzungswerte, die mehrere Module ändern (laufende Arbeit, Pause, Kamera, Laufziel).
 import { store } from '../core/util.js';
 import { SPD, MODEK } from '../config.js';
-import { IT, lifeOf } from './items.js';
+import { IT, lifeOf, BIND } from './items.js';
 import { addFresh, takeFresh } from './fresh.js';
 import { player } from './player.js';
 import { SPAWN } from '../world/generate.js';
@@ -18,8 +18,13 @@ export const SPEEDS=[[1,'Echtzeit','1 Spieltag dauert 24 Stunden'],[2,'2-fach','
 // Karte: aufgedeckte Felder (Fog of War), und welche Objekte der Spieler verändert hat (nur die werden gespeichert).
 export const MAPN=150,MAPW=1200;export const explored=new Uint8Array(MAPN*MAPN),modSet=new Set();
 export function freshState(mode='endlos'){return{t:8*60,food:70,water:55,energy:85,health:100,temp:36.4,wet:80,ill:0,fever:0,wound:0,cleaned:false,torch:0,inv:{messer:1},rain:false,rainUntil:0,cloudy:false,px:SPAWN.x,pz:SPAWN.z,warn:{},fresh:{},mode,storm:{ph:0,t0:0,t1:0},drops:[],flags:{}}}
-export const have=req=>Object.entries(req||{}).every(([k,v])=>(S.inv[k]||0)>=v);
-export const take=req=>{for(const[k,v]of Object.entries(req||{})){if(v<=0)continue;S.inv[k]-=v;takeFresh(S.fresh,k,v);if(S.inv[k]<=0)delete S.inv[k]}};
+// Vorrat eines Materials. „bindung“ zählt Lianen, Schnüre und Faserpaare zusammen (BIND in items.js).
+export const invN=k=>k==='bindung'?BIND.reduce((a,[b,per])=>a+Math.floor((S.inv[b]||0)/per),0):(S.inv[k]||0);
+export const have=req=>Object.entries(req||{}).every(([k,v])=>invN(k)>=v);
+const takeOne=(k,v)=>{S.inv[k]-=v;takeFresh(S.fresh,k,v);if(S.inv[k]<=0)delete S.inv[k]};
+// Bindungen aus der Tasche: erst Lianen, dann Schnur, dann Fasern. Gibt zurück, wie viele Bindungen je Material.
+export const takeBind=n=>{const used={};for(const[b,per]of BIND){const q=Math.min(n,Math.floor((S.inv[b]||0)/per));if(q>0){takeOne(b,q*per);used[b]=q;n-=q}}return used};
+export const take=req=>{for(const[k,v]of Object.entries(req||{})){if(v<=0)continue;if(k==='bindung')takeBind(v);else takeOne(k,v)}};
 export const give=(k,n=1)=>{S.inv[k]=(S.inv[k]||0)+n;addFresh(S.fresh,k,n,S.t,lifeOf(k))};
 export const wt=()=>Object.entries(S.inv).reduce((a,[k,n])=>a+(IT[k]?IT[k].w*n:0),0),cap=()=>15+(S.inv.korb?10:0);
 export const hourOf=t=>(t%1440)/60,dayOf=t=>Math.floor(t/1440)+1;
