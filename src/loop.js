@@ -2,7 +2,7 @@
 // Kamera, Chunk-Streaming, Compute-Pässe (Wellen, Gras), Rendern. Spiellogik aus dem Prototyp (Teil 18).
 import * as THREE from 'three/webgpu';
 import { $, clamp, smooth } from './core/util.js';
-import { ACT_SPEED, SLEEP_SPEED } from './config.js';
+import { ACT_SPEED, SLEEP_SPEED, QS, quality } from './config.js';
 import { H, LAKE_Y, inCrater, slopeAt, streamDist } from './world/terrain.js';
 import { near } from './world/generate.js';
 import { blkR } from './world/types.js';
@@ -19,6 +19,7 @@ import { simulate, inHut, storming, stormWarn, injure } from './game/simulate.js
 import { updFauna, lastCharge, clearCharge, animals } from './game/fauna.js';
 import { updShip } from './game/rescue.js';
 import { updAudio } from './render/audio.js';
+import { updGodrays } from './render/godrays.js';
 import { stick } from './ui/stick.js';
 import { updSelect, highlighted, clearHighlight } from './render/select.js';
 import { updRadial, radialOpen } from './ui/radial.js';
@@ -103,6 +104,8 @@ const cdW=(camera.aspect<1?17:13)*G.zoom;camT.lerp(pp,.12);const tx=camT.x,ty=ca
 uP.value.copy(pp);
 if(S)updChunks(pp.x,pp.z,1);
 updAudio(dt,{e:eOf(pp.x,pp.z),h:pp.y,rn,storm:stormK,day,fireD:fd,shade:ENV.shade,swim:ENV.swim,wade:ENV.wade,raft:!!G.raft,brush:ENV.brush,run:ENV.run,moving:mov,walkT,act:G.act?G.act.mode:null,pig:nearPig(pp),now});
-renderer.compute(waveCompute);if(grassCompute)renderer.compute(grassCompute);render()}
+renderer.compute(waveCompute);if(grassCompute)renderer.compute(grassCompute);
+if(QS[quality].rays){camera.updateMatrixWorld();updGodrays(camera,_sd,_sc,smooth(-.04,.1,el)*(1-rn)*(1-cl*.6)*(1-stormK))}
+render()}
 
 

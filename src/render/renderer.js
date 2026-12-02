@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu';
 import { uniform, pass, renderOutput, Fn, vec3, vec4, float, mix, smoothstep, clamp, exp, luminance, screenUV, positionView, positionWorld, cameraPosition, fog } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { QS, quality, BUILD_R, FORCE_WEBGL } from '../config.js';
+import { godrays } from './godrays.js';
 
 // Farben: three.js rechnet heute mit Farbmanagement. new Color(hex) liefert schon lineare Werte
 // (im Prototyp brauchte es dafür CL()). RAW(hex) übernimmt die Hex-Werte ohne Umrechnung, so wie r128
@@ -54,7 +55,7 @@ export async function initRenderer(canvas) {
   return renderer;
 }
 
-// Bloom nur auf Hoch. Die Schwelle liegt höher als im Prototyp, weil der Pass heute vor dem Tonemapping
+// Bloom und Godrays nur auf Hoch. Die Schwelle liegt höher als im Prototyp, weil der Pass heute vor dem Tonemapping
 // auf HDR-Werten arbeitet (r128: danach, auf Werten bis 1).
 export function setupPost() {
   if (quality === 'niedrig') return;
@@ -63,7 +64,10 @@ export function setupPost() {
   const scenePass = pass(scene, camera);
   let col = scenePass.getTextureNode('output');
   if (QS[quality].bloom) col = col.add(bloom(col, .26, .5, 1.4));
-  pipeline.outputNode = grade(renderOutput(col));
+  let out = renderOutput(col);
+  // Godrays nach dem Tonemapping als Screen-Überblendung: vor HDR-Werten um die tiefe Sonne gingen sie unter.
+  if (QS[quality].rays) { const r = godrays(scenePass.getTextureNode('depth')); out = vec4(vec3(1).sub(vec3(1).sub(out.rgb).mul(vec3(1).sub(r))), 1) }
+  pipeline.outputNode = grade(out);
 }
 
 // Farbkorrektur (Phase 2, Hoch und Mittel) nach Tonemapping im Anzeige-Farbraum: etwas mehr Sättigung und Kontrast,

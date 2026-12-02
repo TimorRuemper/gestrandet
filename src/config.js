@@ -6,9 +6,9 @@ export const RESC = 'gestrandet_rescue_v1', MODEK = 'gestrandet_mode_v1';
 export const ACT_SPEED = 12, SLEEP_SPEED = 120;
 
 // Grafikstufen. pr: Pixeldichte, sh: Schattenauflösung, br: Sichtweite der Chunks,
-// l0/l1: LOD-Grenzen, gn: Grashalme, gs: Grasfenster in m, gv: Ecken je Halm.
+// rays: Godrays (render/godrays.js), l0/l1: LOD-Grenzen, gn: Grashalme, gs: Grasfenster in m, gv: Ecken je Halm.
 export const QS = {
-  hoch: { pr: 2, sh: 2048, bloom: 1, br: 230, shadow: 1, l0: 85, l1: 155, gn: 150000, gs: 70, gv: 5 },
+  hoch: { pr: 2, sh: 2048, bloom: 1, rays: 1, br: 230, shadow: 1, l0: 85, l1: 155, gn: 150000, gs: 70, gv: 5 },
   mittel: { pr: 1.5, sh: 1024, bloom: 0, br: 200, shadow: 1, l0: 66, l1: 130, gn: 72000, gs: 52, gv: 3 },
   niedrig: { pr: 1, sh: 1024, bloom: 0, br: 165, shadow: 0, l0: 50, l1: 110, gn: 26000, gs: 40, gv: 3 }
 };
