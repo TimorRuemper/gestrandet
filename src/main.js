@@ -3,6 +3,7 @@ import './style.css';
 import { $, store } from './core/util.js';
 import { SAVE, BEST, AUTO } from './config.js';
 import { initRenderer, setupPost, resize, renderer, isWebGPU, scene, camera, pipeline } from './render/renderer.js';
+import { buildTextures, loadPhotos } from './render/textures.js';
 import { RAYS } from './render/godrays.js';
 import { buildTextures } from './render/textures.js';
 import { initMaterials } from './render/materials.js';
@@ -42,7 +43,7 @@ const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)
     throw e;
   }
   $('#gpu').textContent = $('#gpu').dataset.base = 'Grafikschnittstelle: ' + (isWebGPU ? 'WebGPU' : 'WebGL 2 (WebGPU hier nicht verfügbar)');
-  L.textContent = 'Texturen werden gemalt …'; await tick(); buildTextures(); initMaterials(); initPlayer();
+  L.textContent = 'Texturen werden gemalt …'; await loadPhotos(); buildTextures(); initMaterials(); initPlayer();
   L.textContent = 'Pflanzen wachsen …'; await tick(); buildTemplates();
   L.textContent = 'Der Dschungel wächst …'; await tick(); generate(); indexEntities(); makeCrabs(); initFauna(); initShip();
   L.textContent = 'Die Karte wird gezeichnet …'; await tick(); renderMapBase();

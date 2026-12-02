@@ -1,6 +1,6 @@
 # Fremde Assets (CC0): Prüfung Phase 2, Stand 1.12.2026
 
-Bisher ist alles im Spiel prozedural erzeugt. Diese Liste prüft, welche freien Assets die Optik in Richtung Palm Cove heben könnten, ohne den Stil zu brechen oder das Handy zu überlasten. Noch ist nichts heruntergeladen oder eingebaut.
+Diese Liste prüft, welche freien Assets die Optik in Richtung Palm Cove heben könnten, ohne den Stil zu brechen oder das Handy zu überlasten. Seit 2.12.2026 sind die drei Texturen mit „testen“ eingebaut (Abschnitt „Eingebaut“), alles andere bleibt prozedural.
 
 ## Lizenzen (auf den Originalseiten geprüft)
 
@@ -25,7 +25,21 @@ Wir nennen die Quellen trotzdem in den Credits, sobald etwas eingebaut ist.
 | Ultimate Nature Pack, 150 Modelle (FBX, OBJ, Blend) | Quaternius | Bäume, Büsche, Steine | nein: Low-Poly, flach schattiert; Palmen auf der Seite nicht genannt | klein | nein |
 | Nature Kit, 330 Assets | Kenney | Natur-Bausteine | nein: Spielzeug-Low-Poly; Palmen auf der Seite nicht genannt | klein | nein |
 
-## Empfehlung
+## Eingebaut (2.12.2026)
+
+Alle drei von Poly Haven, Lizenz CC0 (polyhaven.com/license), kostenloser Download in 1K-JPG. Keine Namensnennung nötig, wir nennen die Quelle trotzdem.
+
+| Datei in `public/tex/` | Asset | Autor laut Poly Haven | Karte, Bearbeitung | Größe |
+|---|---|---|---|---|
+| `sand_diff.jpg` | Aerial Beach 01, polyhaven.com/a/aerial_beach_01 | Poly Haven | Farbe 1K, unverändert | 115 KB |
+| `sand_nor.jpg` | Aerial Beach 01 | Poly Haven | Normalen (OpenGL) 1K, JPG-Qualität 82 | 246 KB |
+| `nasssand_diff.jpg` | Damp Beach Sand 02, polyhaven.com/a/damp_beach_sand_02 | Poly Haven | Farbe 1K, JPG-Qualität 80 | 151 KB |
+| `nasssand_nor.jpg` | Damp Beach Sand 02 | Poly Haven | Normalen (OpenGL) 1K, JPG-Qualität 80 | 79 KB |
+| `palmrinde.jpg` | Palm Tree Bark, polyhaven.com/a/palm_tree_bark | Poly Haven | Farbe, obere Hälfte (1 × 1 m) auf 256 × 256 verkleinert, Helligkeit × 1,27 an die alte Kachel angeglichen | 32 KB |
+
+Zusammen 623 KB, auf Niedrig nur die Rinde (32 KB). Einbau: `loadPhotos()` in `src/render/textures.js` (fehlt eine Datei, bleibt die gemalte Fassung), Sand und nasser Streifen im Gelände-Shader (`src/render/materials.js`), Rinde als Kachel 11 im Blatt-Atlas. Neu laden: Poly-Haven-API `api.polyhaven.com/files/<name>`, Datei von `dl.polyhaven.org`, dann wie in der Tabelle bearbeiten (ImageMagick).
+
+## Empfehlung (Stand 1.12.2026)
 
 Nur Texturen von Poly Haven, in 1K, und nur dort, wo die prozeduralen Texturen am schwächsten sind: Sand, nasser Sand, Palmrinde. Modelle von Quaternius und Kenney passen stilistisch nicht zu „realistisch, leicht stilisiert“; die Palmen und Bäume bleiben prozedural (Phase 2 hat sie bereits neu modelliert).
 
