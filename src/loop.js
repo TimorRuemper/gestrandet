@@ -16,7 +16,7 @@ import { rain, rainGeo, RN } from './render/rain.js';
 import { updChunks } from './render/chunks.js';
 import { S, G, ENV, wt, cap, hourOf, ppos, dist } from './game/state.js';
 import { simulate, inHut, storming, stormWarn, injure } from './game/simulate.js';
-import { updFauna, lastCharge, clearCharge } from './game/fauna.js';
+import { updFauna, lastCharge, clearCharge, animals } from './game/fauna.js';
 import { updShip } from './game/rescue.js';
 import { updAudio } from './render/audio.js';
 import { stick } from './ui/stick.js';
@@ -44,9 +44,11 @@ function blockedAt(x,z,px,pz){for(const e of near(x,z,2.6)){const b=blkR(e);if(!
 function canStep(x,z,px,pz){if(G.raft)return raftCanGo(x,z);const dep=depthAt(x,z);
  if(dep>1.1){if(eOf(x,z)>REEF_E&&!inCrater(x,z)){hint('Hinter dem Riff ist die Strömung zu stark.');return false}if(depthAt(px,pz)<=1.1&&!canSwimTo(x,z))return false;return true}
  if(dep<.5&&slopeAt(x,z)>1.2&&!inHut({x,z}))return false;return!blockedAt(x,z,px,pz)}
-player.rotation.order='YXZ';let swimT=0;
+player.rotation.order='YXZ';let swimT=0,mov=false;const pigA={d:99,pan:0};
+// Nächstes lebendes Schwein für den Ton: Abstand und Seite relativ zur Kamera (rechts = +1).
+function nearPig(pp){let b=null,bd=99;for(const a of animals)if(a.k==='pig'&&!a.dead&&!a.gone){const d=Math.hypot(a.x-pp.x,a.z-pp.z);if(d<bd){bd=d;b=a}}pigA.d=bd;if(b)pigA.pan=((b.x-pp.x)*Math.cos(G.yaw)-(b.z-pp.z)*Math.sin(G.yaw))/Math.max(1,bd);return pigA}
 export function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const pp=player.position;
-if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
+mov=false;if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
  if(G.act){const dm=Math.min(G.act.total-G.act.done,(G.act.mode==='sleep'?SLEEP_SPEED:ACT_SPEED)*dt);simulate(dm,G.act.mode);if(G.act){G.act.done+=dm;$('#act-p').textContent=Math.round(G.act.done)+' / '+G.act.total+' Spielminuten';$('#act-b').style.width=G.act.done/G.act.total*100+'%';
   if(G.act.mode==='sleep'&&(S.temp<35.3||S.health<12||S.water<4)){G.act=null;$('#act').hidden=true;toast('Du schreckst aus dem Schlaf hoch.')}else if(G.act.done>=G.act.total-1e-6){const f=G.act.fn;G.act=null;$('#act').hidden=true;f&&f()}}
   ud.armR.rotation.x=Math.sin(now*.012)*.6-.6;ud.armL.rotation.x=Math.sin(now*.012+1)*.3-.3;ENV.brush=false}
@@ -64,7 +66,7 @@ if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
    if(!canStep(nx,nz,px,pz)){if(canStep(px+vx*step,pz,px,pz)){nz=pz}else if(canStep(px,pz+vz*step,px,pz)){nx=px}else{nx=px;nz=pz}}
    if(nx!==px||nz!==pz){const dh=H(nx,nz)-hs;if(dh>0&&!ENV.swim&&!G.raft){const f=1/(1+dh/step*1.1);nx=px+(nx-px)*f;nz=pz+(nz-pz)*f}pp.x=nx;pp.z=nz;moving=true;player.rotation.y=Math.atan2(vx,vz)}
    else{if(G.moveTo&&!moving){G.moveTo=null;if(G.pending&&dist(G.pending,ppos())<reachOf(G.pending)+3){const o=G.pending;openObj(o)}G.pending=null}break}}}
-  simulate(dt*G.speed/60,ENV.swim?'swim':moving?'walk':'idle');walkT+=moving?dt*(ENV.run?13:8)*Math.sqrt(G.speed):0;const sw=moving?Math.sin(walkT)*.6:0;ud.legL.rotation.x=sw;ud.legR.rotation.x=-sw;ud.armL.rotation.x=-sw*.7;ud.armR.rotation.x=sw*.7;
+  simulate(dt*G.speed/60,ENV.swim?'swim':moving?'walk':'idle');mov=moving;walkT+=moving?dt*(ENV.run?13:8)*Math.sqrt(G.speed):0;const sw=moving?Math.sin(walkT)*.6:0;ud.legL.rotation.x=sw;ud.legR.rotation.x=-sw;ud.armL.rotation.x=-sw*.7;ud.armR.rotation.x=sw*.7;
   swimT+=((ENV.swim&&moving?1:0)-swimT)*Math.min(1,dt*3);
   if(ENV.swim){const t=now*.004*(moving?1:.45);ud.armL.rotation.x=-t;ud.armR.rotation.x=-t-Math.PI;ud.legL.rotation.x=Math.sin(t*3)*.3;ud.legR.rotation.x=-Math.sin(t*3)*.3;if(S.torch>0){S.torch=0;toast('Deine Fackel ist im Wasser erloschen.')}}
   else if(G.raft){ud.legL.rotation.x=ud.legR.rotation.x=-1.4;const t=now*.004;ud.armL.rotation.x=ud.armR.rotation.x=moving?Math.sin(t*2)*.7-.8:-.5}
@@ -100,7 +102,7 @@ rain.visible=!!rn;rain.rotation.z=stormK*.4;if(rn){const p=rainGeo.attributes.po
 const cdW=(camera.aspect<1?17:13)*G.zoom;camT.lerp(pp,.12);const tx=camT.x,ty=camT.y+1.4,tz=camT.z,dx=Math.sin(G.yaw)*Math.cos(G.pitch),dy=Math.sin(G.pitch),dz=Math.cos(G.yaw)*Math.cos(G.pitch);const want=Math.max(2.4,Math.min(cdW,camHit(tx,ty,tz,dx,dy,dz,cdW)-.9));camD+=(want-camD)*(want<camD?.3:.05);let cx=tx+dx*camD,cz=tz+dz*camD,cy=ty+dy*camD;cy=Math.max(cy,H(cx,cz)+1.1,.8);camera.position.set(cx,cy,cz);camera.lookAt(tx,ty-.15,tz);updGrass(pp,dt);updSea(camera.position);
 uP.value.copy(pp);
 if(S)updChunks(pp.x,pp.z,1);
-updAudio(dt,{e:eOf(pp.x,pp.z),h:pp.y,rn,storm:stormK,day,fireD:fd,shade:ENV.shade,swim:ENV.swim,now});
+updAudio(dt,{e:eOf(pp.x,pp.z),h:pp.y,rn,storm:stormK,day,fireD:fd,shade:ENV.shade,swim:ENV.swim,wade:ENV.wade,raft:!!G.raft,brush:ENV.brush,run:ENV.run,moving:mov,walkT,act:G.act?G.act.mode:null,pig:nearPig(pp),now});
 renderer.compute(waveCompute);if(grassCompute)renderer.compute(grassCompute);render()}
 
 

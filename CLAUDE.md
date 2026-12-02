@@ -69,7 +69,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 - Plain JavaScript, noch kein TypeScript.
 - Palmen und Bäume prozedural (Palmen seit Phase 2 mit geschwungenen, glatt schattierten Stämmen), keine echten Modelle.
 - Wasser ohne Lichtbrechung (kein Blick durch verzerrtes Wasser), Riffbrandung als Schaum und Dünung, nicht als überschlagende Welle.
-- Kein Sound.
+- Ton prozedural (Rauschen und kurze Ereignisse), keine echten Aufnahmen. ElevenLabs-Erzeugung scheiterte am 2.12.2026, weil ElevenLabs den Gratiszugang des Kontos gesperrt hat (nur mit Bezahlplan).
 - Kamera-Kollision nur gegen Baumkronen als Kugeln.
 
 ## Roadmap
@@ -88,7 +88,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 3. Stimmung: Farbkorrektur, Höhennebel, Sonnenglitzern, eventuell Godrays.
 4. Echte CC0-Assets prüfen (Poly Haven, Quaternius, Kenney), mit Lizenzangabe.
 
-### Phase 3: Spiel (umgesetzt 1.12.2026, Werte in `docs/SYSTEME.md`; Ton prozedural, ElevenLabs-Klänge noch nicht genutzt)
+### Phase 3: Spiel (umgesetzt 1.12.2026, Werte in `docs/SYSTEME.md`; Ton prozedural, am 2.12.2026 ohne Pfeifen neu gebaut)
 Tiere und Jagd, verderbliche Nahrung, Stürme, Schwimmen und Floß, Sound (Timor hat ElevenLabs), Rettungs-Modus mit Signalfeuer.
 
 ## Testen
@@ -96,6 +96,7 @@ Tiere und Jagd, verderbliche Nahrung, Stürme, Schwimmen und Floß, Sound (Timor
 - `npm test`: Weltgenerierung identisch mit dem Prototyp (Node, ohne Browser).
 - `npm run dev`, dann `node tools/shot.mjs <url> [js] [breite höhe] [--gl]`: lädt das Spiel in Chromium (Playwright, SwiftShader), startet ein neues Spiel, führt optional JavaScript aus, Screenshots in `shots/`. Ohne `--gl` WebGPU, mit `--gl` WebGL 2.
 - `node tools/compare.mjs [szenen]`: dieselben Szenen (meer, wald, abend, nacht, krater, regen) im Prototyp und neu, `shots/cmp_*`.
+- `node tools/sound.mjs [--only=strand,nacht] [--dir=dist --name=alt]`: nimmt den Ton in sieben Szenen auf (`shots/snd_*.wav`), misst Pegel, Energie je Band und schmale Spitzen (Pfeifen). Läuft mit jeder Fassung.
 - Für Bildrate und Optik mit echter GPU das Browser-Panel nutzen; SwiftShader ist nur für Korrektheit.
 - `window.__g` gibt Debug-Zugriff (Spielzustand `S`, Sitzung `G`, Objekte, Kamera, Teleport per `player.position`, `snap()`, `rebuildAll()`, `setView(yaw,pitch,zoom)`, `pick()`, `backend`).
 - `tools/headless_test.py` ist das alte Werkzeug für den Prototyp.

@@ -110,4 +110,14 @@ Spielziel auf dem Startbildschirm: „Überleben“ (wie bisher) oder „Gerette
 
 ### Ton (`render/audio.js`)
 
-Prozedural per WebAudio, ohne Dateien: Brandung im Takt der Strandbrandung, Riffrauschen, Wind (stärker in der Höhe und im Sturm), Regen, Feuerknistern, Vögel tagsüber unter Bäumen, Grillen nachts, Donner nach Blitzen. Startet mit dem ersten Klick, pausiert mit dem Spiel, Schalter „Ton an/aus“ im Pausenmenü.
+Prozedural per WebAudio, ohne Dateien und ohne Dauertöne (neu gebaut 2.12.2026; der alte Grillen-Ton bei 4,7 kHz war ein Pfeifen im Hintergrund). Klangteppiche nur aus rosa und braunem Rauschen, nahtlos geschleift, dahinter Kompressor und Begrenzer.
+
+- Brandung: einzelne Wellen alle 6,5 bis 11 s (im Sturm öfter), Anlauf, Brechen, Rücklauf mit Schaumzischen. Hörbar bis etwa 120 m landeinwärts, im Wasser laut.
+- Riffrauschen (tief, immer leise da), Wind in Böen (stärker in der Höhe, bei Regen und im Sturm), Blätterrauschen unter Bäumen.
+- Regen: Rauschen bis 4,2 kHz, Tropfen; unter Bäumen gedämpft mit schweren Einzeltropfen.
+- Feuer: leises Fauchen und Knistern bis 12 m.
+- Schritte je nach Boden (Sand, Laub, Gras, Fels, Wasser), Rascheln im Dickicht, Schwimmzüge und Paddel, Arbeitsgeräusche bei Tätigkeiten, Speerwurf mit Treffer oder Fehlwurf.
+- Tiere: Tauben gurren tagsüber, kleine Vögel selten unter Bäumen (unter 2,6 kHz), Schweine grunzen bis 32 m, links oder rechts je nach Richtung.
+- Donner nach Blitzen, nahe Einschläge mit Schlag vorweg. Beim Schlafen ist alles leiser.
+
+Startet mit dem ersten Klick, pausiert mit dem Spiel, Schalter „Ton an/aus“ im Pausenmenü (abgeschaltet ruht das Audiosystem). Prüfen mit `node tools/sound.mjs`: nimmt sieben Szenen auf (WAV in `shots/`) und misst das Spektrum.

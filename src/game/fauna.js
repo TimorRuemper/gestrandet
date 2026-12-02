@@ -11,6 +11,7 @@ import { scene } from '../render/renderer.js';
 import { M } from '../render/materials.js';
 import { S, ENV } from './state.js';
 import { player } from './player.js';
+import { sfx } from '../render/audio.js';
 
 // Werte je Art. flee: Fluchtabstand beim Gehen, fleeRun beim Rennen der Figur. zone: wo die Art lebt.
 export const SPEC = {
@@ -79,6 +80,7 @@ export function throwSpear(a, spearLevel) {
   const pp = player.position, d = Math.hypot(a.x - pp.x, a.z - pp.z);
   const base = spearLevel > 1 ? .62 : .48, chance = base * clamp(1.6 - d / 12, .25, 1.2) * (a.state === 'flee' || a.state === 'charge' ? .6 : 1) * (a.k === 'fowl' ? .75 : 1);
   const hit = Math.random() < chance;
+  sfx('spear'); sfx(hit ? 'hit' : 'miss');
   flights.push({ from: new THREE.Vector3(pp.x, pp.y + 1.5, pp.z), to: hit ? new THREE.Vector3(a.x, H(a.x, a.z) + .4, a.z) : new THREE.Vector3(a.x + (Math.random() - .5) * 3, H(a.x, a.z), a.z + (Math.random() - .5) * 3), t: 0 });
   if (!hit) { a.state = 'flee'; a.timer = 4; return d > 12 ? 'Zu weit. Der Speer fällt ins Gras.' : 'Daneben. Das Tier springt davon.' }
   // Ein Treffer erlegt meist sofort; sonst ist das Tier verwundet und der nächste Treffer reicht.

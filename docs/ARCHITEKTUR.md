@@ -56,7 +56,7 @@ src/
     sky.js                SkyMesh, PMREM-Umgebungslicht, Wolken, Sterne                             (06)
     grass.js              Gras per Compute                                                          (06)
     rain.js               Regen                                                                     (17)
-    audio.js              Ton per WebAudio, prozedural (Phase 3)
+    audio.js              Ton per WebAudio, prozedural aus Rauschen (Prüfung: tools/sound.mjs)
   game/
     state.js              S (Spielstand), G (Sitzung), Inventar-Helfer                              (10)
     simulate.js           Werte, Temperatur, Krankheiten, Wetter, Nachwachsen                       (10)
