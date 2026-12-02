@@ -81,5 +81,7 @@ mk('spring',add=>{for(let i=0;i<8;i++){const a=i/8*6.283;add(rockGeo(.36+trand()
 mk('grass',add=>{for(let k=0;k<3;k++)add(quad(.95,.75),0xffffff,tr(0,.34,0,(trand()-.5)*.3,k/3*Math.PI+trand()*.4,0),{t:6,up:1.2,w:1,v:.2})});
 mk('reed',add=>{for(let k=0;k<3;k++)add(quad(1.4,2),0xffffff,tr(0,.95,0,0,k/3*Math.PI,0),{t:12,up:.8,w:1})});
 mk('pebbles',add=>{for(let i=0;i<5;i++)add(rockGeo(.09+trand()*.07,0,.3,i),0xa29d92,tr((trand()-.5)*.8,.03,(trand()-.5)*.8),{v:.12})});
+// Baumstumpf nach dem Fällen (2.12.2026). Am Ende, damit der Zufall der übrigen Vorlagen gleich bleibt.
+mk('tstump',add=>{add(new THREE.CylinderGeometry(.27,.34,.62,9),0x6e5c48,tr(0,.25,0),{t:1});add(new THREE.CircleGeometry(.27,9),0xc4a67a,tr(0,.565,0,-Math.PI/2,0,0),{t:1})});
 }
 

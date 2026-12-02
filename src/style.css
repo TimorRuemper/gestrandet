@@ -25,6 +25,9 @@ button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 #chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:12.5px}
 .chip.bad{border-color:rgba(229,83,75,.6);color:#ffc2bb}.chip.good{border-color:rgba(255,138,61,.6);color:#ffd2b0}
+/* Ziel-Leiste für den Anfang (ui/goal.js) */
+.goal{grid-column:1/-1;justify-self:start;max-width:100%;pointer-events:auto;background:var(--panel);border:1px solid rgba(159,211,107,.5);border-radius:99px;min-height:40px;padding:6px 14px;font-size:13.5px;text-align:left;line-height:1.3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.goal b{color:var(--ok);font-weight:700;margin-right:6px}.goal span{color:var(--dim);margin-left:4px}
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 132px);width:min(92vw,440px);display:flex;flex-direction:column;gap:5px;pointer-events:none}
 .toast{background:var(--panel);border-left:3px solid var(--ember);border-radius:8px;padding:6px 10px;font-size:14px;animation:tin .25s ease-out;transition:opacity .6s}
 @keyframes tin{from{opacity:0;transform:translateY(6px)}}

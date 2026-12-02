@@ -16,6 +16,8 @@ import { generate, E, SPAWN } from './world/generate.js';
 import { ET } from './world/types.js';
 import { S, G, ENV, explored, give } from './game/state.js';
 import { structs, makeStruct } from './game/structures.js';
+import { piles, addPile } from './game/drops.js';
+import { structActs } from './game/actions.js';
 import { initPlayer, makeCrabs, player } from './game/player.js';
 import { initFauna, animals } from './game/fauna.js';
 import { initShip } from './game/rescue.js';
@@ -61,6 +63,6 @@ const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)
   window.__g = {
     TPL, snap: () => camT.copy(player.position), updChunks, buildChunk, chunkOf, ENV, explore: () => explored.fill(1), camera, E, ET, rebuildAll, openMap,
     setView: (y, p, z) => { G.yaw = y; G.pitch = p; G.zoom = z }, structs, chunks, player, makeStruct, openObj, simulate, give, newGame, saveGame, loadGame, SPAWN, H,
-    get S() { return S }, get act() { return G.act }, G, pick, renderer, scene, get composer() { return pipeline }, backend: isWebGPU ? 'WebGPU' : 'WebGL2', animals
+    get S() { return S }, get act() { return G.act }, G, pick, renderer, scene, get composer() { return pipeline }, backend: isWebGPU ? 'WebGPU' : 'WebGL2', animals, piles, addPile, structActs
   };
 })();

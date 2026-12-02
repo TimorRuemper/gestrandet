@@ -10,7 +10,7 @@ export const DRAW = {
   cocog(e, o) { if (e.res.cnt > 0) D('cocog')(e, o) },
   pandanus(e, o, l) { D('pandanus')(e, o, l); if (e.res.fruit > 0 && !l) { const t = TPL.pandanus.top; bake(TPL.pfruit, o, e.x, e.y, e.z, e.ry, e.s, 1, 1, t[0], t[1], t[2]) } },
   hibiscus: D('hibiscus'),
-  tree(e, o, l) { bake(TPL['tree' + e.v + (l ? 'L' : '')], o, e.x, e.y, e.z, e.ry, e.s, 1, e.tint) },
+  tree(e, o, l) { if (e.res.cut) { if (l < 2) D('tstump')(e, o, l); return } bake(TPL['tree' + e.v + (l ? 'L' : '')], o, e.x, e.y, e.z, e.ry, e.s, 1, e.tint) },
   giant: D('giant'),
   sapling(e, o, l) { D(e.res.pole > 0 ? 'sapling' : 'stump')(e, o, l) },
   shrub: D('shrub'),

@@ -61,7 +61,7 @@ src/
     state.js              S (Spielstand), G (Sitzung), Inventar-Helfer                              (10)
     simulate.js           Werte, Temperatur, Krankheiten, Wetter, Nachwachsen                       (10)
     items.js              Gegenstände, Gefäße, Rezepte                                              (09)
-    structures.js         Bauten                                                                    (07)
+    structures.js         Bauten: Stufen, Abschnitte, Bauplan-Vorschau, Stabilität, Dichtheit       (07)
     player.js             Figur, Silhouette, Krabben                                                (08)
     actions.js            Aktionen an Objekten und Bauten                                           (11)
     save.js               Speichern, Laden, neues Spiel, Spielende                                  (15)
@@ -69,7 +69,8 @@ src/
     fauna.js              Tiere und Jagd (Phase 3, nicht in E, nicht gespeichert)
     swim.js               Schwimmen und Floß (Phase 3)
     rescue.js             Rettungs-Modus, Schiffe (Phase 3)
-  ui/                     hud.js, sheets.js, place.js, map.js, pause.js                             (12–15)
+    drops.js              abgelegte Gegenstände als Haufen am Boden (S.drops, gespeichert)
+  ui/                     hud.js, sheets.js, place.js, map.js, pause.js, goal.js (Ziel-Leiste)      (12–15)
   input/                  controls.js (Zeiger, Tastatur, Picking), camera.js (Kamera-Kollision)     (16, 18)
 tests/world.test.js       Weltgenerierung identisch mit dem Prototyp (node --test)
 tools/shot.mjs            Screenshot-Test, tools/compare.mjs Szenenvergleich Prototyp gegen neu

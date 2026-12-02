@@ -6,21 +6,21 @@ Maßgeblich ist der Code in `prototype/index.html`. Diese Übersicht dient zur O
 
 | Objekt | Aktionen |
 |---|---|
-| Kokospalme | Hochklettern, Kokosnuss holen (25 min, Sturzrisiko 3 %) · Palmwedel abschneiden (15 min) |
+| Kokospalme | Hochklettern, Kokosnuss holen (25 min, Sturzrisiko 3 %) · Palmwedel abschneiden (bis 3 Wedel je 15 min) |
 | Kokosnuss am Boden | Aufheben (1 min) |
 | Schraubenbaum | Blätter schneiden (20 min, 3 Pandanusblätter) · Frucht ernten |
-| Strandeibisch | Rinde abziehen (30 min, 2 Rindenbast) · Biegsame Äste |
-| Regenwaldbaum | Äste abbrechen (20 min, mit Steinbeil schneller) |
-| Urwaldriese | Tote Äste sammeln |
-| Jungbaum | Kappen (70 min, Steinbeil 14 min) → Stange + 2 Äste |
-| Strandgebüsch | Zweige → Ast + biegsamer Ast |
+| Strandeibisch | Rinde abziehen (30 min, 2 Rindenbast) · Äste schneiden (15 min, 2 Äste) |
+| Regenwaldbaum | Äste abbrechen (bis 3 Äste je 20 min, Steinbeil ×0,6) · Baum fällen (120 min, nur mit Steinbeil, 2 Baumstämme und 4 Äste; Stumpf treibt in etwa 30 Tagen wieder aus) |
+| Urwaldriese | Tote Äste sammeln (bis 2 je 25 min), nicht fällbar |
+| Jungbaum | Kappen (40 min, Steinbeil 10 min) → Stange + 2 Äste |
+| Strandgebüsch | Zweige schneiden (15 min, 3 Äste) |
 | Dickicht | Durchschlagen (8 min, Steinbeil 5 min), Kontextknopf beim Laufen |
-| Farn | Farnwedel (10 min) |
+| Farn | Farnwedel (bis 3 je 10 min) |
 | Faserpflanze | Fasern lösen (30 min, 3 Fasern) |
 | Bambushain | Bambusrohr schneiden (35 min, Steinbeil 10 min), 7 Rohre |
 | Wilde Banane | Staude ernten (5 Bananen) · Blätter |
-| Lianen | Liane abschneiden (2 Lianen) |
-| Umgestürzter Stamm, Treibholz | Holz → Äste |
+| Lianen | Liane abschneiden (bis 3 je 15 min) |
+| Umgestürzter Stamm, Treibholz | Holz abbrechen (3 Äste) · Treibholz aufsammeln (2 Äste) |
 | Felsen | Steine sammeln |
 | Basaltsäulen | Klinge abschlagen (45 min, 60 % Erfolg, Verletzungsrisiko) |
 | Obsidianader | Obsidian herausbrechen (Verletzungsrisiko 12 %) |
@@ -33,36 +33,74 @@ Maßgeblich ist der Code in `prototype/index.html`. Diese Übersicht dient zur O
 | Lagune | Speerfischen |
 | Krabbe | Fangen (50 %) |
 
+„bis 3“: eine Aktion nimmt ein Bündel, die Zeit gilt je Stück (Sammeln in Bündeln, 2.12.2026).
+
 Nachwachsen: täglich um 0:00, je Ressource eigene Rate. Nur von Spielerhand veränderte Objekte werden gespeichert (`modSet`).
 
 ## Gegenstände
 
-Baumaterial: Ast, Biegsamer Ast, Stange (3 kg), Bambusrohr, Pflanzenfasern, Kokosfasern, Rindenbast, Liane, Schnur, Seil, Pflock, Zunder, Palmwedel, Pandanusblatt, Bananenblatt, Farnwedel, Stein, Steinklinge, Obsidian, Lehm, Ungebrannter Tontopf, Geflochtene Matte.
+Baumaterial: Ast (0,4 kg), Stange (3 kg), Baumstamm (10 kg), Bambusrohr, Pflanzenfasern, Kokosfasern, Rindenbast, Liane, Schnur, Seil, Pflock, Zunder, Palmwedel, Pandanusblatt, Bananenblatt, Farnwedel, Stein, Steinklinge, Obsidian, Lehm, Ungebrannter Tontopf, Geflochtene Matte.
 
 Werkzeuge: Messer (Start), Feuerbohrer, Holzspeer, Obsidianspeer (+15 % Treffer), Steinbeil, Fackel (90 min Licht), Tragekorb (+10 kg).
 
 Gefäße (je leer, Rohwasser, sauber): Kokosschale (25), Bambusgefäß (35), Tontopf (50). Rohwasser am Feuer abkochen.
 
-Nahrung: Kokosnuss (öffnen: +18 Wasser, +10 Nahrung, Schale, 2 Kokosfasern), Banane, Pandanusfrucht, Vogelei, Muschel, Krabbe, Ratte, Fisch (roh riskant, gegart sicher), Trockenfisch und Trockenfleisch (Räuchergestell).
+Nahrung: Kokosnuss (öffnen: +18 Wasser, +10 Nahrung, Schale, 3 Kokosfasern), Banane, Pandanusfrucht, Vogelei, Muschel, Krabbe, Ratte, Fisch (roh riskant, gegart sicher), Trockenfisch und Trockenfleisch (Räuchergestell).
 
 ## Rezepte (Werken, Messer immer vorhanden)
 
-Stange aus Ästen (4 Äste, 1 Schnur, 40 min) oder aus Bambus (2 Rohre, 1 Liane, 20 min), seit 1.12.2026 · Schnur aus Fasern (3, 40 min), aus Bast (2, 25 min), aus Kokosfasern (3, 45 min) · Seil (3 Schnur, 30 min) · Pflock · Zunder (Kokos- oder Pflanzenfasern) · Feuerbohrer (2 Äste, Schnur) · Fackel (Ast, 2 Kokosfasern) · Holzspeer (Stange) · Obsidianspeer (Stange, Obsidian, Schnur) · Steinbeil (Ast, Steinklinge, Seil) · Bambusgefäß · Tontopf formen (3 Lehm, danach brennen) · Tragekorb (4 Palmwedel) · Matte (6 Pandanusblätter).
+Stange aus Ästen (4 Äste, 1 Liane, 30 min) oder aus Bambus (2 Rohre, 1 Liane, 20 min) · Schnur aus Fasern (3, 40 min), aus Bast (2, 25 min), aus Kokosfasern (3, 45 min) · Seil (3 Schnur, 30 min, nur noch für den Dachstuhl der Blockhütte) · Pflock · Zunder (Kokos- oder Pflanzenfasern) · Feuerbohrer (2 Äste, Schnur) · Fackel (Ast, 2 Kokosfasern) · Holzspeer (Stange) · Obsidianspeer (Stange, Obsidian, Schnur) · Steinbeil (Ast, Steinklinge, 2 Schnur, 70 min) · Bambusgefäß · Tontopf formen (3 Lehm, danach brennen) · Tragekorb (4 Palmwedel) · Matte (6 Pandanusblätter).
 
-## Bauten (Platz abstecken mit Vorschau, dann Abschnitt für Abschnitt)
+Jedes Rezept lässt sich bis zu fünfmal hintereinander ausführen (Knopf „×n“), soweit das Material reicht. Grobe Bindungen nehmen Liane, Schnur bleibt für Feines.
 
-| Bau | Abschnitte |
-|---|---|
-| Feuerstelle | Steinkreis (6 Steine, 2 Äste). Danach: Feuer entfachen (Feuerbohrer, Zunder, Äste; im Regen fast unmöglich), Holz nachlegen, abkochen, garen, Topf brennen, Fackel anzünden |
-| Unterstand | Rahmen, Dachlatten, mit Palmwedeln decken (ab hier trocken), Farnlager |
-| Pfahlhütte | Pfosten, Bodenrahmen, Bambusboden (Figur steht erhöht), Wände flechten, Dachstuhl, Dach mit Pandanus (trocken, +4 °C), Schlafmatte |
-| Vorratsablage | Gestell, Abdeckung, danach Lager mit eigenem Inventar |
-| Regenfänger | Dreibein, Blättertrichter, Bambusrinne. Sammelt bei Regen bis 8 Portionen sauberes Wasser |
-| Räuchergestell | Gestell. Räuchern braucht brennendes Feuer im Umkreis von 4 m |
-| Windschutz | Pfähle, Zweige. +3 °C am Feuer |
-| Liegestatt | Rahmen, Farnpolster. Besserer Schlaf |
-| Schlingenfalle | Schlinge (Schnur, 2 Pflöcke, biegsamer Ast). 4,5 %/h nahe Rattenspuren, sonst 1,2 %/h |
-| Fischreuse | Nur im flachen Wasser. 5 %/h, bis 3 Fische |
+## Bauten (`game/structures.js` SD, seit 2.12.2026 nach Sons of the Forest)
+
+Bauen heißt: Platz abstecken, dann steht ein blauer, durchscheinender Bauplan. Material einlegen geht jederzeit, auch teilweise; die Zeit zählt anteilig. Fertige Teile werden fest, der Rest bleibt Bauplan. Material in 6 m Umkreis am Boden zählt mit. Ein Bau ist ab dem Abschnitt `use` nutzbar, spätere Abschnitte sind Ausbau. Abbauen gibt die Hälfte des Verbauten und alles Eingelegte als Haufen zurück.
+
+**Stufe 1, aus Ästen** (schnell, wackelig)
+
+| Bau | Abschnitte | Stabilität / Dichtheit |
+|---|---|---|
+| Notdach | Äste anlehnen (3 Äste, 10 min), mit Palmwedeln decken (6, 20 min). Ausbau: Farnlager (6 Farnwedel), zweite Wedellage (4 Palmwedel, Dichtheit +20) | 25 / 50 |
+| Feuerstelle | Äste aufschichten (3 Äste, 10 min). Ausbau: Steinkreis (6 Steine), brennt dann doppelt so lang und hält Regen besser aus | |
+| Hocker | 6 Äste, 2 Lianen, 25 min. Ausruhen +6 Energie pro Stunde | 40 |
+| Schlingenfalle | Schnur, 2 Pflöcke, 1 Ast. 4,5 %/h nahe Rattenspuren, sonst 1,2 %/h | |
+
+**Stufe 2, aus Stangen**
+
+| Bau | Abschnitte | Stabilität / Dichtheit |
+|---|---|---|
+| Unterstand | Rahmen (2 Stangen, 3 Lianen), Dachlatten (6 Äste), decken (8 Palmwedel). Ausbau: Farnlager, zweite Wedellage (+15 Dichtheit), Abspannen (2 Lianen, 2 Pflöcke, +20 Stabilität) | 55 / 75 |
+| Stuhl | 2 Stangen, 6 Äste, 2 Lianen, 45 min. Ausruhen +8 Energie pro Stunde | 60 |
+| Vorratsablage, Regenfänger, Räuchergestell | wie bisher, Bindungen mit Liane | 50, 40, 50 |
+| Windschutz | Pfähle, Zweige. +3 °C am Feuer | 45 |
+| Liegestatt | Rahmen, Farnpolster. Besserer Schlaf | 70 |
+| Pfahlhütte | Pfosten, Bodenrahmen, Bambusboden, Wände flechten, Dachstuhl (Liane statt Seil), Pandanusdach, Schlafmatte | 85 / 95 |
+
+**Stufe 3, aus Baumstämmen** (Steinbeil nötig)
+
+| Bau | Abschnitte | Stabilität / Dichtheit |
+|---|---|---|
+| Blockhütte | Schwellen (4 Stämme, 90 min), Wände (8 Stämme, 4 h), Dachstuhl (4 Stangen, 2 Seile), mit Palmwedeln decken (12). Ausbau: Schlafmatte. Warm +5 °C | 100 / 100 |
+| Bank | 1 Baumstamm, 40 min. Ausruhen +8 Energie pro Stunde | 100 |
+
+**Wasser:** Fischreuse (nur im flachen Wasser, 5 %/h, bis 3 Fische), Floß, Signalfeuer (Stabilität 60).
+
+### Stabilität, Dichtheit, Strohdach
+
+- **Sturm:** Pro Sturmstunde trifft es einen Bau mit Wahrscheinlichkeit (100 − Stabilität) / 100 × 0,3. Ein Treffer kostet bei Stabilität ab 60 einen Abschnitt, ab 30 zwei, darunter drei. Ein Drittel der Äste, Stangen, Stämme und Wedel landet als Trümmerhaufen daneben. Blockhütte und Bank halten.
+- **Regen:** Unter Dach wird man um (1 − Dichtheit / 100) nass. Notdach also halb so schnell wie draußen.
+- **Strohdach trocknet aus:** Dächer mit Wedeln verlieren 1,5 Punkte Dichtheit pro Tag (Blockhütte, Pfahlhütte halb so schnell), höchstens 30. Ab 5 Punkten bietet der Bau „Dach neu decken“ an.
+
+### Am Boden ablegen (`game/drops.js`)
+
+„Ablegen“ in der Tasche legt Gegenstände vor die Figur, statt sie zu löschen. Gleiches in 1,2 m wandert auf denselben Haufen, anderes daneben. Stämme liegen gestapelt, Stangen nebeneinander, Äste als Bündel. Haufen werden mit dem Stand gespeichert (`S.drops`), Nahrung darin verdirbt weiter. Im Wasser kann man nichts ablegen.
+
+### Ausruhen und Ziele
+
+Hocker, Stuhl und Bank: „Ausruhen“ 30 oder 60 min, vorgespult, Energie steigt um den Sitzwert pro Stunde, ohne zu schlafen.
+
+Ziel-Leiste (`ui/goal.js`) bis Tag 3: Trinken, Notdach bauen, Feuer machen, Unterstand bauen. Zeigt fehlendes Material, Antippen gibt einen Hinweis.
 
 ## Schlaf
 
@@ -87,7 +125,7 @@ Gegessen und verarbeitet wird immer das älteste Stück. Verfall wird stündlich
 
 ### Stürme (`game/simulate.js` stormHour)
 
-Etwa alle sieben Tage (0,6 % pro Stunde, nie am ersten Tag). Zwei bis drei Stunden Vorwarnung, dann vier bis acht Stunden Sturm: Starkregen (Nässe dreimal so schnell), Lufttemperatur minus 5,5 °C, Energieverbrauch draußen mal 1,3, Feuer im Freien brennen sechsmal so schnell herunter, Unterstände verlieren mit 12 % pro Stunde das Dach (Pfahlhütte hält), Regenfänger sammeln schneller, unter Palmen 4 % pro Stunde Verletzung durch fallende Nüsse. Schwimmen im Sturm schadet.
+Etwa alle sieben Tage (0,6 % pro Stunde, nie am ersten Tag). Zwei bis drei Stunden Vorwarnung, dann vier bis acht Stunden Sturm: Starkregen (Nässe dreimal so schnell), Lufttemperatur minus 5,5 °C, Energieverbrauch draußen mal 1,3, Feuer im Freien brennen sechsmal so schnell herunter, Bauten nehmen je nach Stabilität Schaden (siehe Bauten), Regenfänger sammeln schneller, unter Palmen 4 % pro Stunde Verletzung durch fallende Nüsse. Schwimmen im Sturm schadet.
 
 ### Tiere und Jagd (`game/fauna.js` SPEC)
 

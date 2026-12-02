@@ -30,6 +30,7 @@ export const ET = {
   grass: { pick: false, lod: -1, res: {} }, reed: { pick: false, res: {} }, pebbles: { pick: false, res: {} },
   // Tiere (Phase 3, nicht in E): r ist hier die Wurfweite, bis zu der die Figur herangeht.
   pig: { n: 'Wildschwein', r: 9.3, res: {} }, fowl: { n: 'Wildhuhn', r: 8, res: {} }, carcass: { n: 'Erlegtes Tier', r: 1.2, res: {} },
+  drop: { n: 'Abgelegt', r: .6, res: {} },
   stream: { n: 'Bach', r: 2.5 }, lake: { n: 'Kratersee', r: 3 }, sea: { n: 'Lagune', r: 5 }
 };
-export const blkR = e => { const b = ET[e.t].blk; if (!b) return 0; if (e.t === 'sapling' && !e.res.pole) return 0; if (e.t === 'bamboo' && !e.res.stalk) return 0; return b * e.s };
+export const blkR = e => { const b = ET[e.t].blk; if (!b) return 0; if (e.t === 'sapling' && !e.res.pole) return 0; if (e.t === 'bamboo' && !e.res.stalk) return 0; if (e.res.cut) return .22 * e.s; return b * e.s };

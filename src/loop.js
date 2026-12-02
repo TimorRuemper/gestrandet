@@ -51,7 +51,7 @@ export function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const
 mov=false;if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
  if(G.act){const dm=Math.min(G.act.total-G.act.done,(G.act.mode==='sleep'?SLEEP_SPEED:ACT_SPEED)*dt);simulate(dm,G.act.mode);if(G.act){G.act.done+=dm;$('#act-p').textContent=Math.round(G.act.done)+' / '+G.act.total+' Spielminuten';$('#act-b').style.width=G.act.done/G.act.total*100+'%';
   if(G.act.mode==='sleep'&&(S.temp<35.3||S.health<12||S.water<4)){G.act=null;$('#act').hidden=true;toast('Du schreckst aus dem Schlaf hoch.')}else if(G.act.done>=G.act.total-1e-6){const f=G.act.fn;G.act=null;$('#act').hidden=true;f&&f()}}
-  ud.armR.rotation.x=Math.sin(now*.012)*.6-.6;ud.armL.rotation.x=Math.sin(now*.012+1)*.3-.3;ENV.brush=false}
+  if(G.act&&G.act.mode==='rest'){ud.armR.rotation.x=ud.armL.rotation.x=-.25;ud.legL.rotation.x=ud.legR.rotation.x=-1.2}else{ud.armR.rotation.x=Math.sin(now*.012)*.6-.6;ud.armL.rotation.x=Math.sin(now*.012+1)*.3-.3;ud.legL.rotation.x=ud.legR.rotation.x=0}ENV.brush=false}
  else{let vx=0,vz=0;let kf=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),ks=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mag=1;
   if(stick.on){kf=-stick.y;ks=stick.x;mag=Math.max(.35,Math.min(1,Math.hypot(stick.x,stick.y)/.85))}
   if(kf||ks){G.moveTo=null;G.pending=null;vx=-Math.sin(G.yaw)*kf+Math.cos(G.yaw)*ks;vz=-Math.cos(G.yaw)*kf-Math.sin(G.yaw)*ks}

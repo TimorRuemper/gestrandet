@@ -21,6 +21,8 @@ Das Spiel ist ein Vite-Projekt mit three.js 0.187, `WebGPURenderer` (automatisch
 - **Echtzeit als Standard-Zeitfluss** (1 Spieltag = 24 h). Wählbar: Echtzeit, 2x, 3x, 4x (geändert auf Timors Wunsch, 1.12.2026: vorher 6x, 12x, 30x). Die Figur läuft proportional zum Zeitfluss schneller. Arbeiten und Schlaf werden immer vorgespult (12 bzw. 120 Spielminuten pro Sekunde).
 - **Touch-Steuerung** (1.12.2026): Bewegungs-Joystick links unten, Tippen zum Hinlaufen mit kurz aufleuchtendem Zielpunkt, gewählte Objekte werden heller, Aktionen erscheinen als Kreise um das Objekt (über sechs Aktionen weiter als Blatt).
 - **Pause** jederzeit, automatisch beim Tab-Wechsel.
+- **Bauen wie Sons of the Forest** (2.12.2026): drei Stufen, Äste (Notdach, Feuerstelle, Hocker), Stangen (Unterstand, Stuhl, Pfahlhütte), Baumstämme (Blockhütte, Bank; Fällen nur mit Steinbeil). Platzieren stellt einen durchscheinenden Bauplan hin, Material wird schrittweise eingelegt, auch von Haufen in 6 m Umkreis. Stabilität bestimmt den Sturmschaden, Dichtheit den Regenschutz, Wedeldächer trocknen aus. Den Biegsamen Ast gibt es nicht mehr. Kein Werkzeugverschleiß (vorerst).
+- **Ablegen statt Wegwerfen** (2.12.2026): Gegenstände landen als Haufen am Boden und lassen sich wieder aufheben.
 - **Inselmaßstab real:** ca. 1,2 km breit, Gehen 1,5 m/s, Rennen 3,6 m/s, Dickicht bremst auf 35 %.
 - **Vorbild Tikopia (Salomonen):** erloschener Vulkan mit brackigem Kratersee, Saumriff, Klippen. Maßstäblich verkleinert (Original 4,6 km², ca. 380 m hoch).
 - **Grafikstufen** Hoch, Mittel, Niedrig (Handy startet auf Mittel). Wechsel speichert und lädt neu.
@@ -41,7 +43,8 @@ Das Spiel ist ein Vite-Projekt mit three.js 0.187, `WebGPURenderer` (automatisch
 - **Werte:** Nahrung, Wasser, Energie, Gesundheit (0–100), Körpertemperatur, Nässe. Verbrauch pro Spielstunde: Nahrung 1,25, Wasser 2,4 (mehr bei Hitze, Rennen, Krankheit), Energie 4,2. Faktoren: Arbeit 1,6, Gehen 1,3, Rennen 2,6, Schlaf 0,6.
 - **Temperatur:** Lufttemperatur 24–31 °C im Tagesgang, minus Regen, minus Höhe (6,5 °C/km). Nässe kühlt, Feuer (+11), Windschutz (+3), Unterstand/Hütte wärmen. Unterkühlung unter 35,5 °C, Hitze/Fieber über 38,6 °C.
 - **Krankheiten:** Magen-Darm-Infekt (rohes Fleisch, Rohwasser), Wunden aus Arbeitsunfällen, die sich ohne Auswaschen entzünden und Fieber auslösen.
-- **Tragegewicht:** 15 kg, mit Tragekorb 25 kg. Überladen bremst.
+- **Tragegewicht:** 15 kg, mit Tragekorb 25 kg. Überladen bremst. Ein Baumstamm wiegt 10 kg, also eher ablegen und neben dem Bauplan stapeln.
+- **Bauen:** Stufen, Werte, Sturm- und Regenregeln in `docs/SYSTEME.md`. Sitzmöbel erlauben Ausruhen ohne Schlaf. Ziel-Leiste für die ersten drei Tage.
 - **Gegenstände, Rezepte, Bauten:** siehe `docs/SYSTEME.md`.
 - **Karte:** Fog of War, aufgedeckt im Umkreis 40 m, von hohen Punkten bis über 200 m.
 - **Wetter:** Regen stündlich gewürfelt, löscht Feuer schneller, füllt Regenfänger.

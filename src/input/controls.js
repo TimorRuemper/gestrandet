@@ -10,6 +10,7 @@ import { chunks } from '../render/chunks.js';
 import { streamMesh, lake, sea } from '../render/water.js';
 import { S, G, ENV, ppos, dist } from '../game/state.js';
 import { SD, structs } from '../game/structures.js';
+import { piles } from '../game/drops.js';
 import { player, crabs } from '../game/player.js';
 import { animals } from '../game/fauna.js';
 import { dismountRaft } from '../game/swim.js';
@@ -30,7 +31,7 @@ let atlasA=null;
 function opaqueAt(uv){if(!uv)return true;if(!atlasA){const c=TX.atlas.image;atlasA={d:c.getContext('2d').getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}}
  const x=Math.min(atlasA.w-1,Math.max(0,Math.floor(uv.x*atlasA.w))),y=Math.min(atlasA.h-1,Math.max(0,Math.floor((1-uv.y)*atlasA.h)));return atlasA.d[(y*atlasA.w+x)*4+3]>115}
 export function pick(cx,cy){const rc=canvas.getBoundingClientRect();ndc.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,camera);const pp=player.position;let best=null,bd=1e9;
-const sh=ray.intersectObjects(structs.map(s=>s.g),true).find(h=>h.object.visible&&h.object.parent.visible);if(sh){let o=sh.object;while(!o.userData.obj)o=o.parent;best={obj:o.userData.obj};bd=sh.distance}
+const sh=ray.intersectObjects([...structs.map(s=>s.g),...piles.map(o=>o.g)],true).find(h=>h.object.visible&&h.object.parent.visible);if(sh){let o=sh.object;while(!o.userData.obj)o=o.parent;best={obj:o.userData.obj};bd=sh.distance}
 const ch=ray.intersectObjects([...crabs.filter(c=>c.g.visible),...animals.filter(a=>a.g.visible&&!a.gone)].map(c=>c.g),true)[0];if(ch&&ch.distance<bd){let o=ch.object;while(!o.userData.obj)o=o.parent;best={obj:o.userData.obj};bd=ch.distance}
 const near_=[...chunks.values()].filter(c=>Math.hypot(c.cxm-pp.x,c.czm-pp.z)<130);
 for(const h of ray.intersectObjects(near_.filter(c=>c.vm).map(c=>c.vm),false)){if(h.distance>=bd)break;const e=entFromHit(h);if(!e)continue;if(h.point.y-e.y>Math.min(ET[e.t].ph||4.5,3.2))continue;if(!opaqueAt(h.uv))continue;best={obj:e};bd=h.distance;break}
