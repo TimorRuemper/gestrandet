@@ -6,6 +6,7 @@ import { scene, RAW } from '../render/renderer.js';
 import { SMAT } from '../render/materials.js';
 import { TX } from '../render/textures.js';
 import { rockGeo, _up } from '../render/templates.js';
+import { BIND } from './items.js';
 
 export const ghostMat=new THREE.MeshBasicMaterial({color:RAW(0x9fd36b),transparent:true,opacity:.42,depthWrite:false});
 export function mm(g,geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;g.add(m);return m}
@@ -18,29 +19,34 @@ function segM(g,a,b,r,mat){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.h
 // thatch: wie stark das Dach austrocknet (Palmwedel 1, Pandanus und Blockhütte 0,5).
 export const SD={
 fire:{n:'Feuerstelle',tier:1,r:1,blk:.55,d:'Kochen, Wasser abkochen, Wärme, Licht. Ohne Steinkreis brennt es schnell herunter.',stages:[{n:'Äste aufschichten',min:10,req:{ast:3}},{n:'Steinkreis legen',min:20,req:{stein:6},up:1}],use:1},
-lean:{n:'Notdach',tier:1,r:1.4,d:'Schräg angelehnte Äste mit Palmwedeln. Mit Sammeln in etwa einer Stunde fertig. Hält leichten Regen ab, kaum Sturm.',stages:[{n:'Äste anlehnen',min:10,req:{ast:3}},{n:'Mit Palmwedeln decken',min:20,req:{palmwedel:6}},{n:'Farnlager auslegen',min:10,req:{farnwedel:6},up:1},{n:'Zweite Wedellage',min:15,req:{palmwedel:4},fx:{dicht:20},up:1}],use:2,roof:2,bed:3,warm:1,stab:25,dicht:50,thatch:1,ri:1.2},
-stool:{n:'Hocker',tier:1,r:.6,blk:.3,d:'Drei Beine, ein Sitz aus Ästen. Ausruhen, ohne zu schlafen.',stages:[{n:'Hocker binden',min:25,req:{ast:6,liane:2}}],seat:6,stab:40},
+lean:{n:'Notdach',tier:1,r:1.4,d:'Schräg angelehnte Äste mit Palmwedeln. Mit Sammeln in etwa einer Stunde fertig. Hält leichten Regen ab. Übersteht einen Sturm, danach ausbessern.',stages:[{n:'Äste anlehnen',min:10,req:{ast:3}},{n:'Mit Palmwedeln decken',min:20,req:{palmwedel:6}},{n:'Farnlager auslegen',min:10,req:{farnwedel:6},up:1},{n:'Zweite Wedellage',min:15,req:{palmwedel:4},fx:{dicht:20},up:1}],use:2,roof:2,bed:3,warm:1,stab:25,dicht:50,thatch:1,ri:1.2},
+stool:{n:'Hocker',tier:1,r:.6,blk:.3,d:'Drei Beine, ein Sitz aus Ästen. Ausruhen, ohne zu schlafen.',stages:[{n:'Hocker binden',min:25,req:{ast:6,bindung:2}}],seat:6,stab:40},
 trap:{n:'Schlingenfalle',tier:1,r:.8,blk:.25,d:'Fängt Ratten, am besten nahe Rattenspuren',stages:[{n:'Schlinge stellen',min:60,req:{schnur:1,pflock:2,ast:1}}]},
-leanto:{n:'Unterstand',tier:2,r:1.8,d:'Satteldach auf Stangen. Schutz vor Regen, besserer Schlaf.',stages:[{n:'Rahmen aufstellen',min:45,req:{stange:2,liane:3}},{n:'Dachlatten binden',min:30,req:{ast:6}},{n:'Mit Palmwedeln decken',min:40,req:{palmwedel:8}},{n:'Farnlager auslegen',min:15,req:{farnwedel:6},up:1},{n:'Zweite Wedellage',min:30,req:{palmwedel:6},fx:{dicht:15},up:1},{n:'Mit Lianen abspannen',min:20,req:{liane:2,pflock:2},fx:{stab:20},up:1}],use:3,roof:3,bed:4,warm:2.5,stab:55,dicht:75,thatch:1,ri:1.5},
-chair:{n:'Stuhl',tier:2,r:.7,blk:.35,d:'Mit Lehne. Ausruhen geht schneller als auf dem Hocker.',stages:[{n:'Stuhl binden',min:45,req:{stange:2,ast:6,liane:2}}],seat:8,stab:60},
-storage:{n:'Vorratsablage',tier:2,r:1,blk:.7,d:'Lager für alles, was du nicht tragen willst',stages:[{n:'Gestell binden',min:60,req:{stange:2,ast:6,liane:2}},{n:'Mit Wedeln abdecken',min:30,req:{palmwedel:3}}],store:2,stab:50},
-rain:{n:'Regenfänger',tier:2,r:1,blk:.5,d:'Sammelt bei Regen sauberes Trinkwasser',stages:[{n:'Dreibein aufstellen',min:40,req:{stange:3,liane:2}},{n:'Blättertrichter einhängen',min:30,req:{bananenblatt:4}},{n:'Bambusrinne und Auffang',min:30,req:{bambus:2}}],stab:40},
-rack:{n:'Räuchergestell',tier:2,r:1,blk:.8,d:'Fisch und Fleisch über dem Feuer haltbar machen',stages:[{n:'Gestell binden',min:60,req:{stange:3,ast:6,liane:2}}],stab:50},
+leanto:{n:'Unterstand',tier:2,r:1.8,d:'Satteldach auf Stangen. Schutz vor Regen, besserer Schlaf.',stages:[{n:'Rahmen aufstellen',min:45,req:{stange:2,bindung:3}},{n:'Dachlatten binden',min:30,req:{ast:6}},{n:'Mit Palmwedeln decken',min:40,req:{palmwedel:8}},{n:'Farnlager auslegen',min:15,req:{farnwedel:6},up:1},{n:'Zweite Wedellage',min:30,req:{palmwedel:6},fx:{dicht:15},up:1},{n:'Abspannen',min:20,req:{bindung:2,pflock:2},fx:{stab:20},up:1}],use:3,roof:3,bed:4,warm:2.5,stab:55,dicht:75,thatch:1,ri:1.5},
+chair:{n:'Stuhl',tier:2,r:.7,blk:.35,d:'Mit Lehne. Ausruhen geht schneller als auf dem Hocker.',stages:[{n:'Stuhl binden',min:45,req:{stange:2,ast:6,bindung:2}}],seat:8,stab:60},
+storage:{n:'Vorratsablage',tier:2,r:1,blk:.7,d:'Lager für alles, was du nicht tragen willst',stages:[{n:'Gestell binden',min:60,req:{stange:2,ast:6,bindung:2}},{n:'Mit Wedeln abdecken',min:30,req:{palmwedel:3}}],store:2,stab:50},
+rain:{n:'Regenfänger',tier:2,r:1,blk:.5,d:'Sammelt bei Regen sauberes Trinkwasser',stages:[{n:'Dreibein aufstellen',min:40,req:{stange:3,bindung:2}},{n:'Blättertrichter einhängen',min:30,req:{bananenblatt:4}},{n:'Bambusrinne und Auffang',min:30,req:{bambus:2}}],stab:40},
+rack:{n:'Räuchergestell',tier:2,r:1,blk:.8,d:'Fisch und Fleisch über dem Feuer haltbar machen',stages:[{n:'Gestell binden',min:60,req:{stange:3,ast:6,bindung:2}}],stab:50},
 windbreak:{n:'Windschutz',tier:2,r:1.3,blk:1,d:'Hält die Wärme des Feuers, wenn beides nah beieinander steht',stages:[{n:'Pfähle setzen',min:30,req:{stange:2}},{n:'Zweige einflechten',min:60,req:{ast:10,palmwedel:4}}],stab:45},
-bed:{n:'Liegestatt',tier:2,r:1,blk:.8,d:'Erhöht schlafen, weg von Nässe und Getier',stages:[{n:'Rahmen binden',min:60,req:{stange:4,liane:4}},{n:'Mit Farn polstern',min:20,req:{farnwedel:8}}],bed:2,stab:70},
-hut:{n:'Pfahlhütte',tier:2,r:2.4,d:'Trocken, warm, über dem Boden.',stages:[{n:'Pfosten eingraben',min:150,req:{stange:4}},{n:'Bodenrahmen binden',min:120,req:{stange:4,liane:4}},{n:'Bambusboden verlegen',min:180,req:{bambus:10,liane:4}},{n:'Wände flechten',min:240,req:{ast:16,liane:6}},{n:'Dachstuhl richten',min:120,req:{stange:4,liane:4}},{n:'Dach mit Pandanus decken',min:240,req:{pandanusblatt:16}},{n:'Schlafmatte auslegen',min:15,req:{matte:1}}],use:6,roof:6,bed:7,floor:3,warm:4,stab:85,dicht:95,thatch:.5,ri:1.9},
+bed:{n:'Liegestatt',tier:2,r:1,blk:.8,d:'Erhöht schlafen, weg von Nässe und Getier',stages:[{n:'Rahmen binden',min:60,req:{stange:4,bindung:4}},{n:'Mit Farn polstern',min:20,req:{farnwedel:8}}],bed:2,stab:70},
+hut:{n:'Pfahlhütte',tier:2,r:2.4,d:'Trocken, warm, über dem Boden.',stages:[{n:'Pfosten eingraben',min:150,req:{stange:4}},{n:'Bodenrahmen binden',min:120,req:{stange:4,bindung:4}},{n:'Bambusboden verlegen',min:180,req:{bambus:10,bindung:4}},{n:'Wände flechten',min:240,req:{ast:16,bindung:6}},{n:'Dachstuhl richten',min:120,req:{stange:4,bindung:4}},{n:'Dach mit Pandanus decken',min:240,req:{pandanusblatt:16}},{n:'Schlafmatte auslegen',min:15,req:{matte:1}}],use:6,roof:6,bed:7,floor:3,warm:4,stab:85,dicht:95,thatch:.5,ri:1.9},
 cabin:{n:'Blockhütte',tier:3,r:2.8,d:'Wände aus Baumstämmen. Kein Sturm schadet ihr, am wärmsten von allem. Das große Ziel.',stages:[{n:'Schwellen legen',min:90,req:{stamm:4}},{n:'Wände aufschichten',min:240,req:{stamm:8}},{n:'Dachstuhl richten',min:90,req:{stange:4,seil:2}},{n:'Mit Palmwedeln decken',min:90,req:{palmwedel:12}},{n:'Schlafmatte auslegen',min:15,req:{matte:1},up:1}],use:4,roof:4,bed:5,warm:5,stab:100,dicht:100,thatch:.5,ri:2.2},
 bench:{n:'Bank',tier:3,r:.9,blk:.45,d:'Ein halbierter Stamm auf zwei Klötzen. Ausruhen, gern am Feuer.',stages:[{n:'Stamm halbieren und aufbocken',min:40,req:{stamm:1}}],seat:8,stab:100},
-fishtrap:{n:'Fischreuse',r:.9,water:1,d:'Ins flache Wasser von Lagune oder Bach setzen',stages:[{n:'Reuse flechten und setzen',min:150,req:{bambus:3,liane:3}}]},
+fishtrap:{n:'Fischreuse',r:.9,water:1,d:'Ins flache Wasser von Lagune oder Bach setzen',stages:[{n:'Reuse flechten und setzen',min:150,req:{bambus:3,bindung:3}}]},
 signal:{n:'Signalfeuer',r:1.4,blk:.9,d:'Großer Holzstoß mit grünen Wedeln für weißen Rauch. Am Strand oder hoch oben sieht man ihn vom Meer aus.',stages:[{n:'Holzstoß aufschichten',min:180,req:{ast:16,stange:3}},{n:'Grüne Wedel einflechten',min:60,req:{palmwedel:6,farnwedel:6}}],stab:60},
-raft:{n:'Floß',r:1.5,water:2,d:'Zum Fischen in tieferem Wasser und um die Küste entlangzufahren. Über das Riff kommt es nicht.',stages:[{n:'Bambusstämme zusammenbinden',min:240,req:{bambus:10,liane:8}},{n:'Paddel schnitzen',min:60,req:{stange:1}}]}
+raft:{n:'Floß',r:1.5,water:2,d:'Zum Fischen in tieferem Wasser und um die Küste entlangzufahren. Über das Riff kommt es nicht.',stages:[{n:'Bambusstämme zusammenbinden',min:240,req:{bambus:10,bindung:8}},{n:'Paddel schnitzen',min:60,req:{stange:1}}]}
 };
 export const useOf=t=>SD[t].use??SD[t].stages.length;
 // Material der Abschnitte bis zur Nutzbarkeit, für die Bauen-Liste.
 export function baseReq(t){const r={};SD[t].stages.slice(0,useOf(t)).forEach(st=>{for(const[k,v]of Object.entries(st.req))r[k]=(r[k]||0)+v});return r}
 // Stabilität und Dichtheit eines Baus mit seinen Ausbauten; das Dach trocknet über die Tage aus (bis −30 Punkte).
-export function stats(s,t){const def=SD[s.t];let stab=def.stab||0,dicht=def.dicht||0;def.stages.forEach((st,i)=>{if(i<s.stage&&st.fx){stab+=st.fx.stab||0;dicht+=st.fx.dicht||0}});
- const dry=def.thatch&&s.th!=null?Math.min(30,Math.max(0,(t-s.th)/1440)*1.5*def.thatch):0;return{stab:Math.min(100,stab),dicht:Math.max(0,Math.min(100,dicht-dry)),dry}}
+// Bindungen aus Schnur oder Fasern ziehen Stabilität ab (bq: Abzug je fertigem Abschnitt, gemittelt über die Abschnitte
+// mit Bindung). Der Zustand hp (100 = heil) sinkt im Sturm; Löcher kosten bis zu 30 Punkte Dichtheit.
+const WK=Object.fromEntries(BIND.map(([b,,w])=>[b,w]));
+export const bindWk=used=>{let n=0,w=0;for(const[b,q]of Object.entries(used||{})){n+=q;w+=q*(WK[b]||0)}return n?w/n:null};
+export function stats(s,t){const def=SD[s.t];let stab=def.stab||0,dicht=def.dicht||0,bn=0,bw=0;def.stages.forEach((st,i)=>{if(i<s.stage){if(st.fx){stab+=st.fx.stab||0;dicht+=st.fx.dicht||0}if(st.req.bindung&&s.bq&&s.bq[i]!=null){bn++;bw+=s.bq[i]}}});
+ const bind=bn?Math.round(bw/bn):0,hp=s.hp??100;
+ const dry=def.thatch&&s.th!=null?Math.min(30,Math.max(0,(t-s.th)/1440)*1.5*def.thatch):0;return{stab:Math.max(0,Math.min(100,stab)-bind),dicht:Math.max(0,Math.min(100,dicht-dry-(100-hp)*.3)),dry,bind,hp}}
 const STB={
 fire(P,s){for(let i=0;i<10;i++){const a=i/10*6.283;mm(P[2],rockGeo(.18,1,.3,i),SMAT.stone,Math.cos(a)*.62,.08,Math.sin(a)*.62)}mm(P[1],new THREE.CircleGeometry(.5,12),SMAT.char,0,.03,0,-Math.PI/2);for(let i=0;i<4;i++)stk(P[1],.95,0,.17,0,0,i*.8,1.32,.055);s.flame=new THREE.Group();s.flame.userData.fx=1;s.fl=[];s.sm=[];
  for(let i=0;i<5;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.flame,color:RAW(i<2?0xffd890:0xff7a2a),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.set((i%3-1)*.12,.35,(i%2-.5)*.12);s.flame.add(sp);s.fl.push(sp)}
@@ -92,7 +98,9 @@ export function buildParts(t,g,s){const def=SD[t],P=[];for(let i=0;i<=def.stages
 // Bauplan: Noch nicht gebaute Abschnitte stehen durchsichtig da (wie das Blaupausen-Modell in Sons of the Forest).
 // got: schon eingelegtes Material des laufenden Abschnitts; so viele Teile des Abschnitts sind schon fest sichtbar.
 export const planMat=new THREE.MeshBasicMaterial({color:RAW(0x5fa8ff),transparent:true,opacity:.55,depthWrite:false,fog:true});
-export function makeStruct(d){const s={t:d.t,x:d.x,z:d.z,rot:d.rot||0,stage:d.stage||0,got:d.got||{},th:d.th??null,fuel:d.fuel||0,burning:!!d.burning,caught:!!d.caught,water:d.water||0,fish:d.fish||0,inv:d.inv||{},fresh:d.fresh||{}};const g=new THREE.Group();g.position.set(s.x,SD[s.t].water===2?.05:H(s.x,s.z),s.z);g.rotation.y=s.rot;g.userData.obj=s;s.g=g;s.parts=buildParts(s.t,g,s);scene.add(g);structs.push(s);refreshStruct(s);return s}
+// gb: welche Bindungen im laufenden Abschnitt schon stecken, bq: Bindungsabzug je fertigem Abschnitt, hp: Zustand.
+export function makeStruct(d){const s={t:d.t,x:d.x,z:d.z,rot:d.rot||0,stage:d.stage||0,got:d.got||{},th:d.th??null,fuel:d.fuel||0,burning:!!d.burning,caught:!!d.caught,water:d.water||0,fish:d.fish||0,inv:d.inv||{},fresh:d.fresh||{},gb:d.gb||{},bq:d.bq||[],hp:d.hp??100};
+ if(s.got.liane&&SD[s.t].stages[s.stage]&&SD[s.t].stages[s.stage].req.bindung){s.got.bindung=(s.got.bindung||0)+s.got.liane;s.gb.liane=(s.gb.liane||0)+s.got.liane;delete s.got.liane}const g=new THREE.Group();g.position.set(s.x,SD[s.t].water===2?.05:H(s.x,s.z),s.z);g.rotation.y=s.rot;g.userData.obj=s;s.g=g;s.parts=buildParts(s.t,g,s);scene.add(g);structs.push(s);refreshStruct(s);return s}
 export const gotFrac=s=>{const st=SD[s.t].stages[s.stage];if(!st)return 0;let a=0,b=0;for(const[k,v]of Object.entries(st.req)){b+=v;a+=Math.min(v,s.got[k]||0)}return b?a/b:0};
 const setSolid=(o,on)=>o.traverse(m=>{if(m.isMesh&&m.userData.m0){m.material=on?m.userData.m0:planMat;m.castShadow=on}});
 export function refreshStruct(s){const u=useOf(s.t),f=gotFrac(s),cur=s.stage+1;

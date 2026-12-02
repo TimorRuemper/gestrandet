@@ -1,8 +1,8 @@
 // Aktionen an Objekten und Bauten. Unverändert aus dem Prototyp (Teil 11); laufende Arbeit liegt jetzt in G.act.
 import { $ } from '../core/util.js';
 import { S, G, have, take, give, wt, cap, dist, touch } from './state.js';
-import { IT, CONT } from './items.js';
-import { SD, structs, done, ready, useOf, stats, gotFrac, refreshStruct, removeStruct } from './structures.js';
+import { IT, CONT, BIND } from './items.js';
+import { SD, structs, done, ready, useOf, stats, gotFrac, refreshStruct, removeStruct, bindWk } from './structures.js';
 import { piles, pileName, pickUp, pilesNear, takePile, addPile } from './drops.js';
 import { underRoof, infect, injure } from './simulate.js';
 import { markDirty } from '../render/chunks.js';
@@ -38,7 +38,7 @@ fern:e=>['Weiche Wedel, gut als Lager.',[EA(e,'Farnwedel schneiden',10,{use:'fro
 fiber:e=>['Schwertförmige Blätter voller Fasern.',[EA(e,'Blätter schneiden und Fasern lösen',30,{use:'fiber',n:3,give:{fasern:3}})]],
 bamboo:e=>['Rohre: '+e.res.stalk,[EA(e,'Bambusrohr schneiden',35,{use:'stalk',give:{bambus:1},fast:['steinbeil',.3]})]],
 banana:e=>['Eine wilde Bananenstaude.',[EA(e,'Staude ernten',15,{use:'bunch',give:{banane:5},empty:'Noch keine reifen Früchte'}),EA(e,'Blätter schneiden',10,{use:'leaf',n:2,give:{bananenblatt:2}})]],
-liana:e=>['Zäh und biegsam. Bindet alles Grobe: Rahmen, Gestelle, Hocker.',[EA(e,'Liane abschneiden',15,{use:'vine',bundle:3,give:{liane:1}})]],
+liana:e=>['Zäh und biegsam. Die festeste Bindung für Rahmen, Gestelle, Hocker. Schnur oder Fasern gehen auch, halten aber schlechter.',[EA(e,'Liane abschneiden',15,{use:'vine',bundle:3,give:{liane:1}})]],
 deadlog:e=>['Morsches, aber trockenes Holz.',[EA(e,'Holz abbrechen',15,{use:'wood',give:{ast:3},fast:['steinbeil',.5]})]],
 drift:e=>['Vom Meer angespült, sonnengebleicht.',[EA(e,'Treibholz aufsammeln',10,{use:'wood',give:{ast:2}})]],
 rock:e=>['Lose Steine: '+e.res.stone,[EA(e,'Steine sammeln',10,{use:'stone',n:2,give:{stein:2}})]],
@@ -61,7 +61,12 @@ crab:e=>['Schnell und wachsam.',[EA(e,'Krabbe fangen',30,{use:'alive',chance:.5,
 // Bauplan wie in Sons of the Forest: Material des laufenden Abschnitts nach und nach einlegen, aus der Tasche und von
 // Haufen im Umkreis von 6 m. Jedes Teil wird sofort sichtbar, die Arbeitszeit läuft anteilig zur eingelegten Menge.
 const PILE_R=6;
-const avail=(s,k)=>(S.inv[k]||0)+pilesNear(s,PILE_R).reduce((a,o)=>a+(o.d.k===k?o.d.n:0),0);
+const raw=(s,k)=>(S.inv[k]||0)+pilesNear(s,PILE_R).reduce((a,o)=>a+(o.d.k===k?o.d.n:0),0);
+// Bindung: Lianen, Schnur, Faserpaare aus Tasche und Haufen zusammen (Reihenfolge wie BIND).
+const avail=(s,k)=>k==='bindung'?BIND.reduce((a,[b,per])=>a+Math.floor(raw(s,b)/per),0):raw(s,k);
+// n Stück von k nehmen, erst aus der Tasche, dann von den Haufen. Gibt zurück, wie viel es war.
+function takeRaw(s,k,n){let rest=n;const a=Math.min(rest,S.inv[k]||0);if(a){take({[k]:a});rest-=a}
+ for(const o of pilesNear(s,PILE_R)){if(rest<=0)break;if(o.d.k!==k)continue;const q=Math.min(rest,o.d.n);takePile(o,q);rest-=q}return n-rest}
 function need(s,st){const r={};for(const[k,v]of Object.entries(st.req)){const m=v-(s.got[k]||0);if(m>0)r[k]=m}return r}
 const listing=r=>Object.entries(r).map(([k,n])=>n+' '+IT[k].n).join(', ');
 function insertRow(s,st){const def=SD[s.t],idx=s.stage,nd=need(s,st),put={};let units=0,tot=0;for(const v of Object.values(st.req))tot+=v;
@@ -69,16 +74,19 @@ function insertRow(s,st){const def=SD[s.t],idx=s.stage,nd=need(s,st),put={};let 
  const min=Math.max(1,Math.round(st.min*units/tot));
  return{label:(st.up?'Ausbau: ':'')+st.n,sub:units?'Einlegen: '+listing(put):'',min,btn:units?listing(put)+' · '+min+' min':'Material fehlt',req:nd,ok:units>0,
   run:()=>startAction(st.n,min,()=>{if(s.stage!==idx||!structs.includes(s))return;let any=0;
-   for(const[k,m]of Object.entries(need(s,st))){let rest=m;const n=Math.min(rest,S.inv[k]||0);if(n){take({[k]:n});rest-=n;any+=n;s.got[k]=(s.got[k]||0)+n}
-    for(const o of pilesNear(s,PILE_R)){if(rest<=0)break;if(o.d.k!==k)continue;const q=Math.min(rest,o.d.n);takePile(o,q);rest-=q;any+=q;s.got[k]=(s.got[k]||0)+q}}
+   for(const[k,m]of Object.entries(need(s,st))){let n=0;
+    if(k==='bindung'){for(const[b,per]of BIND){const q=Math.min(m-n,Math.floor(raw(s,b)/per));if(q>0){takeRaw(s,b,q*per);n+=q;s.gb[b]=(s.gb[b]||0)+q}}}
+    else n=takeRaw(s,k,m);
+    if(n){any+=n;s.got[k]=(s.got[k]||0)+n}}
    if(!any)return;
-   if(gotFrac(s)>=1-1e-9){s.stage++;s.got={};if(def.thatch&&(s.stage===def.roof||st.req.palmwedel||st.req.pandanusblatt))s.th=S.t;toast(s.stage===useOf(s.t)?def.n+' ist fertig.':st.up?'Ausbau fertig: '+st.n+'.':'Abschnitt geschafft: '+st.n+'.')}
+   if(gotFrac(s)>=1-1e-9){if(st.req.bindung)s.bq[idx]=bindWk(s.gb);s.stage++;s.got={};s.gb={};if(def.thatch&&(s.stage===def.roof||st.req.palmwedel||st.req.pandanusblatt))s.th=S.t;toast(s.stage===useOf(s.t)?def.n+' ist fertig.':st.up?'Ausbau fertig: '+st.n+'.':'Abschnitt geschafft: '+st.n+'.')}
    else toast('Eingelegt. Es fehlt noch: '+listing(need(s,st))+'.');refreshStruct(s)})}}
 // Abbauen: ein Bauplan gibt alles Eingelegte zurück, fertige Abschnitte die Hälfte. Das Material liegt als Haufen am Bau.
 function teardownRow(s){const def=SD[s.t],min=s.stage?Math.min(120,15*s.stage):2;
  return{label:s.stage?'Abbauen':'Bauplan entfernen',btn:min+' min',min,ok:G.raft!==s,why:'Erst vom Floß absteigen.',
   run:()=>startAction(s.stage?def.n+' abbauen':'Bauplan entfernen',min,()=>{if(!structs.includes(s))return;const back={};
-   def.stages.forEach((st,i)=>{if(i<s.stage)for(const[k,v]of Object.entries(st.req))back[k]=(back[k]||0)+Math.floor(v/2)});for(const[k,v]of Object.entries(s.got))back[k]=(back[k]||0)+v;
+   def.stages.forEach((st,i)=>{if(i<s.stage)for(const[k,v]of Object.entries(st.req))if(k!=='bindung')back[k]=(back[k]||0)+Math.floor(v/2)});for(const[k,v]of Object.entries(s.got))if(k!=='bindung')back[k]=(back[k]||0)+v;
+   for(const[b,per]of BIND)if(s.gb&&s.gb[b])back[b]=(back[b]||0)+s.gb[b]*per;
    const keep=Object.entries(s.inv||{});removeStruct(s);let i=0;
    const put=(k,n,tm)=>{if(n<=0)return;if(def.water){give(k,n);return}const a=i++*1.9;addPile(k,n,s.x+Math.cos(a)*.7,s.z+Math.sin(a)*.7,tm)};
    for(const[k,n]of Object.entries(back))put(k,n,[]);for(const[k,n]of keep)put(k,n,(s.fresh&&s.fresh[k]||[]).slice());
@@ -104,9 +112,11 @@ if(ok){
  if(s.t==='fishtrap'){info='Fische in der Reuse: '+s.fish;if(s.fish)L.push(EA(s,'Reuse leeren',10,{fn:()=>{give('fisch',s.fish);toast('+'+s.fish+' Fisch');s.fish=0;refreshStruct(s)}}))}
  if(s.t==='hut'||s.t==='leanto'||s.t==='bed'||s.t==='lean'||s.t==='cabin')info=def.d}
 if(ok&&def.seat)for(const m of[30,60])L.push({label:'Ausruhen',btn:m+' min',min:m,ok:true,run:()=>{startAction('Ausruhen',m,()=>toast('Du stehst wieder auf.'),'rest');G.act.seat=def.seat}});
+// Ausbessern nach Sturmschäden: Wedeldächer mit 2 Wedeln, alles andere mit 2 Ästen und einer Bindung.
+if(s.stage>=1&&(s.hp??100)<85){const k=s.t==='hut'?'pandanusblatt':'palmwedel';L.push(EA(s,'Ausbessern',20,{req:def.thatch?{[k]:2}:{ast:2,bindung:1},fn:()=>{s.hp=100},msg:def.n+' ist wieder in Schuss.'}))}
 if(ok&&def.thatch&&s.stage>=def.roof){const k=s.t==='hut'?'pandanusblatt':'palmwedel',st0=stats(s,S.t);if(st0.dry>=5)L.push(EA(s,'Dach neu decken',20,{req:{[k]:s.t==='hut'?4:3},fn:()=>{s.th=S.t},msg:'Frisch gedeckt, das Dach ist wieder dicht.'}))}
 if(!ok){const nd=st?need(s,st):{},f=gotFrac(s);info=(s.stage===0&&!f?'Bauplan. ':'Im Bau. ')+'Abschnitt '+(s.stage+1)+' von '+useOf(s.t)+': '+st.n+'. '+(Object.keys(nd).length?'Es fehlt: '+listing(nd)+'. ':'')+'Material in '+PILE_R+' m Umkreis zählt mit.'}
-else if(def.stab||def.dicht){const v=stats(s,S.t);info+=' Stabilität '+v.stab+(def.dicht?' · Dichtheit '+Math.round(v.dicht)+' %'+(v.dry>=5?' (Dach trocknet aus)':''):'')+'.'}
+else if(def.stab||def.dicht){const v=stats(s,S.t);info+=' Stabilität '+v.stab+(v.bind?' (lockere Bindung −'+v.bind+')':'')+(def.dicht?' · Dichtheit '+Math.round(v.dicht)+' %'+(v.dry>=5?' (Dach trocknet aus)':''):'')+(v.hp<100?' · Zustand '+Math.round(v.hp)+' %':'')+'.'}
 if(s.t!=='trap')L.push(teardownRow(s));
 return[info,L]}
 

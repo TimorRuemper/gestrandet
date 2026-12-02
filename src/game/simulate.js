@@ -10,7 +10,7 @@ import { spoilPiles, addPile } from './drops.js';
 import { player } from './player.js';
 import { markDirty } from '../render/chunks.js';
 import { toast } from '../ui/hud.js';
-import { IT, lifeOf } from './items.js';
+import { IT, lifeOf, BIND } from './items.js';
 import { expire, syncFresh } from './fresh.js';
 import { rescueHour } from './rescue.js';
 import { saveGame, gameOver } from './save.js';
@@ -79,19 +79,26 @@ export const storming=()=>!!(S&&S.storm&&S.storm.ph===2);
 export const stormWarn=()=>!!(S&&S.storm&&S.storm.ph===1);
 function stormHour(){
  const st=S.storm||(S.storm={ph:0,t0:0,t1:0});
- if(st.ph===0&&S.t>24*60&&Math.random()<.006){st.ph=1;st.t0=S.t+120+Math.random()*60;st.t1=st.t0+240+Math.random()*240;S.cloudy=true;toast('Der Wind frischt auf. Im Osten türmen sich schwarze Wolken, ein Sturm zieht auf.')}
+ if(st.ph===0&&S.t>24*60&&Math.random()<.006){st.ph=1;st.gust=0;st.t0=S.t+120+Math.random()*60;st.t1=st.t0+240+Math.random()*240;S.cloudy=true;toast('Der Wind frischt auf. Im Osten türmen sich schwarze Wolken, ein Sturm zieht auf.')}
  else if(st.ph===1&&S.t>=st.t0){st.ph=2;S.rain=true;S.cloudy=true;S.rainUntil=st.t1;toast('Der Sturm ist da. Such Schutz.')}
- else if(st.ph===2){if(S.t>=st.t1){st.ph=0;toast('Der Sturm lässt nach.')}else if(!underRoof()&&near(player.position.x,player.position.z,5,e=>e.t==='palm').length&&Math.random()<.04){injure(1);toast('Eine Kokosnuss ist dir auf die Schulter geschlagen.')}}
+ else if(st.ph===2){if(S.t>=st.t1){st.ph=0;toast('Der Sturm lässt nach.'+(structs.some(b=>(b.hp??100)<85&&b.stage>=1)?' Deine Bauten haben gelitten. Antippen und ausbessern, bevor der nächste kommt.':''))}else if(!underRoof()&&near(player.position.x,player.position.z,5,e=>e.t==='palm').length&&Math.random()<.04){injure(1);toast('Eine Kokosnuss ist dir auf die Schulter geschlagen.')}}
 }
 
-// Sturmschaden nach Stabilität (beschlossen 2.12.2026): jede Sturmstunde ein Wurf mit (100 − Stabilität) % × 0,3.
-// Ein Treffer reißt Abschnitte ab, je wackliger, desto mehr: ab 60 einen, ab 30 zwei, darunter drei. Fällt ein Bau auf 0,
-// bleibt der Bauplan stehen. Ein Drittel des Holzes und der Wedel liegt danach als Trümmer neben dem Bau.
-function stormDamage(){const hit=[];
- for(const s of structs.slice()){const def=SD[s.t];if(!def.stab||def.stab>=100||s.stage<1)continue;const v=stats(s,S.t);if(Math.random()>=(100-v.stab)/100*.3)continue;
-  const from=s.stage,to=Math.max(0,from-(v.stab>=60?1:v.stab>=30?2:3)),deb={};
-  for(let i=to;i<from;i++)for(const[k,n]of Object.entries(def.stages[i].req))if(k==='ast'||k==='stange'||k==='stamm'||k==='palmwedel')deb[k]=(deb[k]||0)+Math.floor(n/3);
-  s.stage=to;s.got={};refreshStruct(s);
-  for(const[k,n]of Object.entries(deb)){const a=Math.random()*6.283,x=s.x+Math.cos(a)*(def.r+1),z=s.z+Math.sin(a)*(def.r+1);if(n>0&&H(x,z)>.1)addPile(k,n,x,z)}
-  hit.push(def.n+(to===0?' ist eingestürzt':from-to>1||to<(def.roof||0)?' hat das Dach verloren':' ist beschädigt'))}
+// Sturmschaden (abgemildert 2.12.2026 nach Timors Testrunde, vorher riss ein Treffer bis zu drei Abschnitte ab):
+// Jeder Bau hat einen Zustand hp (100 = heil). Jede Sturmstunde nagt (100 − Stabilität) × 0,1 × Zufall 0,6 bis 1,4 daran.
+// Fällt der Zustand auf 0, verliert der Bau seinen obersten Abschnitt und steht wieder bei 50. Dazu reißt höchstens eine
+// Böe je Sturm (5 % pro Sturmstunde) einem Bau einen Abschnitt ab, wacklige Bauten trifft es eher. Die Hälfte des
+// Materials liegt danach als Trümmer daneben, Bindungen sind hin. „Ausbessern“ stellt den Zustand wieder her.
+function loseStage(s){const def=SD[s.t],i=s.stage-1,deb={};
+ for(const[k,n]of Object.entries(def.stages[i].req))if(k!=='bindung')deb[k]=Math.ceil(n/2);
+ for(const[k,n]of Object.entries(s.got))if(k!=='bindung')deb[k]=(deb[k]||0)+n;
+ for(const[b,per]of BIND)if(s.gb&&s.gb[b])deb[b]=(deb[b]||0)+s.gb[b]*per;
+ s.stage=i;s.got={};s.gb={};refreshStruct(s);
+ for(const[k,n]of Object.entries(deb)){const a=Math.random()*6.283,x=s.x+Math.cos(a)*(def.r+1),z=s.z+Math.sin(a)*(def.r+1);if(n>0&&H(x,z)>.1)addPile(k,n,x,z)}
+ return i===0?def.n+' ist eingestürzt':def.roof&&i===def.roof-1?def.n+' hat das Dach verloren':def.n+' verliert „'+def.stages[i].n+'“'}
+function stormDamage(){const hit=[],cand=[];
+ for(const s of structs){const def=SD[s.t];if(!def.stab||def.stab>=100||s.stage<1)continue;const v=stats(s,S.t);
+  s.hp=Math.max(0,(s.hp??100)-(100-v.stab)*.1*(.6+Math.random()*.8));
+  if(s.hp<=0){s.hp=50;hit.push(loseStage(s))}else cand.push([s,100-v.stab])}
+ const st=S.storm;if(!st.gust&&cand.length&&Math.random()<.05){st.gust=1;let w=cand.reduce((a,c)=>a+c[1],0)*Math.random();for(const[s,k]of cand)if((w-=k)<=0){hit.push('Eine Böe: '+loseStage(s));break}}
  if(hit.length)toast('Der Sturm: '+hit.join(', ')+'.')}

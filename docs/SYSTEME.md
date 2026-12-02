@@ -49,9 +49,11 @@ Nahrung: Kokosnuss (öffnen: +18 Wasser, +10 Nahrung, Schale, 3 Kokosfasern), Ba
 
 ## Rezepte (Werken, Messer immer vorhanden)
 
-Stange aus Ästen (4 Äste, 1 Liane, 30 min) oder aus Bambus (2 Rohre, 1 Liane, 20 min) · Schnur aus Fasern (3, 40 min), aus Bast (2, 25 min), aus Kokosfasern (3, 45 min) · Seil (3 Schnur, 30 min, nur noch für den Dachstuhl der Blockhütte) · Pflock · Zunder (Kokos- oder Pflanzenfasern) · Feuerbohrer (2 Äste, Schnur) · Fackel (Ast, 2 Kokosfasern) · Holzspeer (Stange) · Obsidianspeer (Stange, Obsidian, Schnur) · Steinbeil (Ast, Steinklinge, 2 Schnur, 70 min) · Bambusgefäß · Tontopf formen (3 Lehm, danach brennen) · Tragekorb (4 Palmwedel) · Matte (6 Pandanusblätter).
+Stange aus Ästen (4 Äste, 1 Bindung, 30 min) oder aus Bambus (2 Rohre, 1 Bindung, 20 min) · Schnur aus Fasern (3, 40 min), aus Bast (2, 25 min), aus Kokosfasern (3, 45 min) · Seil (3 Schnur, 30 min, nur noch für den Dachstuhl der Blockhütte) · Pflock · Zunder (Kokos- oder Pflanzenfasern) · Feuerbohrer (2 Äste, Schnur) · Fackel (Ast, 2 Kokosfasern) · Holzspeer (Stange) · Obsidianspeer (Stange, Obsidian, Schnur) · Steinbeil (Ast, Steinklinge, 2 Schnur, 70 min) · Bambusgefäß · Tontopf formen (3 Lehm, danach brennen) · Tragekorb (4 Palmwedel) · Matte (6 Pandanusblätter).
 
-Jedes Rezept lässt sich bis zu fünfmal hintereinander ausführen (Knopf „×n“), soweit das Material reicht. Grobe Bindungen nehmen Liane, Schnur bleibt für Feines.
+Jedes Rezept lässt sich bis zu fünfmal hintereinander ausführen (Knopf „×n“), soweit das Material reicht.
+
+**Bindung** (seit 2.12.2026): Wo Bauten oder Stangen „Bindung“ verlangen, zählt eine Liane, eine Schnur oder zwei Pflanzenfasern. Verbraucht wird in dieser Reihenfolge, aus der Tasche und von Haufen am Bauplan. Lianen halten am besten. Ein Bau, dessen Bindungen alle aus Schnur sind, verliert 10 Punkte Stabilität, aus Fasern 20; gemischt anteilig, gemittelt über die gebundenen Abschnitte (`BIND` in `game/items.js`). Beim Abbauen sind die Bindungen fertiger Abschnitte verloren.
 
 ## Bauten (`game/structures.js` SD, seit 2.12.2026 nach Sons of the Forest)
 
@@ -63,19 +65,19 @@ Bauen heißt: Platz abstecken, dann steht ein blauer, durchscheinender Bauplan. 
 |---|---|---|
 | Notdach | Äste anlehnen (3 Äste, 10 min), mit Palmwedeln decken (6, 20 min). Ausbau: Farnlager (6 Farnwedel), zweite Wedellage (4 Palmwedel, Dichtheit +20) | 25 / 50 |
 | Feuerstelle | Äste aufschichten (3 Äste, 10 min). Ausbau: Steinkreis (6 Steine), brennt dann doppelt so lang und hält Regen besser aus | |
-| Hocker | 6 Äste, 2 Lianen, 25 min. Ausruhen +6 Energie pro Stunde | 40 |
+| Hocker | 6 Äste, 2 Bindungen, 25 min. Ausruhen +6 Energie pro Stunde | 40 |
 | Schlingenfalle | Schnur, 2 Pflöcke, 1 Ast. 4,5 %/h nahe Rattenspuren, sonst 1,2 %/h | |
 
 **Stufe 2, aus Stangen**
 
 | Bau | Abschnitte | Stabilität / Dichtheit |
 |---|---|---|
-| Unterstand | Rahmen (2 Stangen, 3 Lianen), Dachlatten (6 Äste), decken (8 Palmwedel). Ausbau: Farnlager, zweite Wedellage (+15 Dichtheit), Abspannen (2 Lianen, 2 Pflöcke, +20 Stabilität) | 55 / 75 |
-| Stuhl | 2 Stangen, 6 Äste, 2 Lianen, 45 min. Ausruhen +8 Energie pro Stunde | 60 |
-| Vorratsablage, Regenfänger, Räuchergestell | wie bisher, Bindungen mit Liane | 50, 40, 50 |
+| Unterstand | Rahmen (2 Stangen, 3 Bindungen), Dachlatten (6 Äste), decken (8 Palmwedel). Ausbau: Farnlager, zweite Wedellage (+15 Dichtheit), Abspannen (2 Bindungen, 2 Pflöcke, +20 Stabilität) | 55 / 75 |
+| Stuhl | 2 Stangen, 6 Äste, 2 Bindungen, 45 min. Ausruhen +8 Energie pro Stunde | 60 |
+| Vorratsablage, Regenfänger, Räuchergestell | wie bisher, statt Lianen jetzt Bindungen | 50, 40, 50 |
 | Windschutz | Pfähle, Zweige. +3 °C am Feuer | 45 |
 | Liegestatt | Rahmen, Farnpolster. Besserer Schlaf | 70 |
-| Pfahlhütte | Pfosten, Bodenrahmen, Bambusboden, Wände flechten, Dachstuhl (Liane statt Seil), Pandanusdach, Schlafmatte | 85 / 95 |
+| Pfahlhütte | Pfosten, Bodenrahmen, Bambusboden, Wände flechten, Dachstuhl (Bindung statt Seil), Pandanusdach, Schlafmatte | 85 / 95 |
 
 **Stufe 3, aus Baumstämmen** (Steinbeil nötig)
 
@@ -88,7 +90,9 @@ Bauen heißt: Platz abstecken, dann steht ein blauer, durchscheinender Bauplan. 
 
 ### Stabilität, Dichtheit, Strohdach
 
-- **Sturm:** Pro Sturmstunde trifft es einen Bau mit Wahrscheinlichkeit (100 − Stabilität) / 100 × 0,3. Ein Treffer kostet bei Stabilität ab 60 einen Abschnitt, ab 30 zwei, darunter drei. Ein Drittel der Äste, Stangen, Stämme und Wedel landet als Trümmerhaufen daneben. Blockhütte und Bank halten.
+- **Sturm** (abgemildert 2.12.2026, vorher riss ein Treffer bis zu drei Abschnitte ab): Jeder Bau hat einen Zustand (100 = heil). Jede Sturmstunde sinkt er um (100 − Stabilität) × 0,1 × Zufall 0,6 bis 1,4. Bei 0 verliert der Bau seinen obersten Abschnitt und steht wieder bei 50. Dazu reißt höchstens eine Böe je Sturm (5 % pro Sturmstunde) einem Bau einen Abschnitt ab, wacklige trifft es eher. Die Hälfte des Materials dieses Abschnitts (auch Farnwedel, Steine, Matte) liegt als Trümmer daneben, Bindungen sind hin. Blockhütte und Bank halten.
+- **Zustand:** Löcher kosten Dichtheit, (100 − Zustand) × 0,3 Punkte. Unter 85 bietet der Bau „Ausbessern“ an (20 min, Wedeldächer 2 Wedel, sonst 2 Äste und 1 Bindung), danach wieder 100.
+- **Was ein Sturm von etwa sechs Stunden anrichtet:** Notdach (25) verliert rund 45 Zustand, übersteht also den ersten Sturm und verliert ohne Ausbessern im zweiten einen Abschnitt (meist die zweite Wedellage). Unterstand (55) rund 27, abgespannt (75) rund 15. Vorratsablage (50) rund 30, mit Faserbindung (30) rund 42. Pfahlhütte (85) rund 9. Dazu in etwa jedem vierten Sturm eine Böe, die irgendwo einen Abschnitt kostet.
 - **Regen:** Unter Dach wird man um (1 − Dichtheit / 100) nass. Notdach also halb so schnell wie draußen.
 - **Strohdach trocknet aus:** Dächer mit Wedeln verlieren 1,5 Punkte Dichtheit pro Tag (Blockhütte, Pfahlhütte halb so schnell), höchstens 30. Ab 5 Punkten bietet der Bau „Dach neu decken“ an.
 
@@ -125,7 +129,7 @@ Gegessen und verarbeitet wird immer das älteste Stück. Verfall wird stündlich
 
 ### Stürme (`game/simulate.js` stormHour)
 
-Etwa alle sieben Tage (0,6 % pro Stunde, nie am ersten Tag). Zwei bis drei Stunden Vorwarnung, dann vier bis acht Stunden Sturm: Starkregen (Nässe dreimal so schnell), Lufttemperatur minus 5,5 °C, Energieverbrauch draußen mal 1,3, Feuer im Freien brennen sechsmal so schnell herunter, Bauten nehmen je nach Stabilität Schaden (siehe Bauten), Regenfänger sammeln schneller, unter Palmen 4 % pro Stunde Verletzung durch fallende Nüsse. Schwimmen im Sturm schadet.
+Etwa alle sieben Tage (0,6 % pro Stunde, nie am ersten Tag). Zwei bis drei Stunden Vorwarnung, dann vier bis acht Stunden Sturm: Starkregen (Nässe dreimal so schnell), Lufttemperatur minus 5,5 °C, Energieverbrauch draußen mal 1,3, Feuer im Freien brennen sechsmal so schnell herunter, Bauten nutzen sich je nach Stabilität ab, gelegentlich reißt eine Böe ein Teil ab (siehe Bauten), Regenfänger sammeln schneller, unter Palmen 4 % pro Stunde Verletzung durch fallende Nüsse. Schwimmen im Sturm schadet.
 
 ### Tiere und Jagd (`game/fauna.js` SPEC)
 
@@ -140,7 +144,7 @@ Tiere fliehen, wenn die Figur näher als 7 m (Schwein) bzw. 6 m (Huhn) kommt, be
 
 Schwimmen in Wasser über 1,1 m Tiefe: 0,8 m/s, Verbrauch mal 2,4, Körper kühlt (minus 2,5 °C), Fackel erlischt. Hineinschwimmen nur mit höchstens 8 kg Gepäck und genug Energie. Hinter das Riff geht es nicht (Strömung). Bei leerer Energie oder im Sturm: Schaden, Todesursache „Ertrunken“.
 
-Floß: Bau im Flachwasser (30 cm bis 2,5 m), 10 Bambusrohre, 8 Lianen, 1 Stange. Paddeln 1,9 m/s (Rennen 2,6), nur auf dem Wasser und nicht über das Riff. Absteigen am Ufer über den Knopf „Vom Floß absteigen“, das Floß bleibt dort liegen. Speerfischen vom Floß: 35 % statt 25 %.
+Floß: Bau im Flachwasser (30 cm bis 2,5 m), 10 Bambusrohre, 8 Bindungen, 1 Stange. Paddeln 1,9 m/s (Rennen 2,6), nur auf dem Wasser und nicht über das Riff. Absteigen am Ufer über den Knopf „Vom Floß absteigen“, das Floß bleibt dort liegen. Speerfischen vom Floß: 35 % statt 25 %.
 
 ### Rettungs-Modus (`game/rescue.js`)
 
