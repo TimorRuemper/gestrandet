@@ -47,7 +47,9 @@ function canStep(x,z,px,pz){if(G.raft)return raftCanGo(x,z);const dep=depthAt(x,
 player.rotation.order='YXZ';let swimT=0,mov=false;const pigA={d:99,pan:0};
 // Nächstes lebendes Schwein für den Ton: Abstand und Seite relativ zur Kamera (rechts = +1).
 function nearPig(pp){let b=null,bd=99;for(const a of animals)if(a.k==='pig'&&!a.dead&&!a.gone){const d=Math.hypot(a.x-pp.x,a.z-pp.z);if(d<bd){bd=d;b=a}}pigA.d=bd;if(b)pigA.pan=((b.x-pp.x)*Math.cos(G.yaw)-(b.z-pp.z)*Math.sin(G.yaw))/Math.max(1,bd);return pigA}
-export function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const pp=player.position;
+// Gemittelte Bildrate für die Anzeige im Pausemenü (Gerätetest), nur während das Spiel läuft.
+export let fps=0;
+export function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;if(S&&!G.paused&&raw>0&&raw<1)fps=fps?fps*.95+.05/raw:1/raw;const pp=player.position;
 mov=false;if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
  if(G.act){const dm=Math.min(G.act.total-G.act.done,(G.act.mode==='sleep'?SLEEP_SPEED:ACT_SPEED)*dt);simulate(dm,G.act.mode);if(G.act){G.act.done+=dm;$('#act-p').textContent=Math.round(G.act.done)+' / '+G.act.total+' Spielminuten';$('#act-b').style.width=G.act.done/G.act.total*100+'%';
   if(G.act.mode==='sleep'&&(S.temp<35.3||S.health<12||S.water<4)){G.act=null;$('#act').hidden=true;toast('Du schreckst aus dem Schlaf hoch.')}else if(G.act.done>=G.act.total-1e-6){const f=G.act.fn;G.act=null;$('#act').hidden=true;f&&f()}}

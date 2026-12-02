@@ -40,7 +40,7 @@ const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)
     L.textContent = 'Die 3D-Grafik ließ sich nicht starten. Dieser Browser unterstützt weder WebGPU noch WebGL 2. Bitte einen aktuellen Browser verwenden.';
     throw e;
   }
-  $('#gpu').textContent = 'Grafikschnittstelle: ' + (isWebGPU ? 'WebGPU' : 'WebGL 2 (WebGPU hier nicht verfügbar)');
+  $('#gpu').textContent = $('#gpu').dataset.base = 'Grafikschnittstelle: ' + (isWebGPU ? 'WebGPU' : 'WebGL 2 (WebGPU hier nicht verfügbar)');
   L.textContent = 'Texturen werden gemalt …'; await loadPhotos(); buildTextures(); initMaterials(); initPlayer();
   L.textContent = 'Pflanzen wachsen …'; await tick(); buildTemplates();
   L.textContent = 'Der Dschungel wächst …'; await tick(); generate(); indexEntities(); makeCrabs(); initFauna(); initShip();

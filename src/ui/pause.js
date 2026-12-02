@@ -6,8 +6,12 @@ import { saveGame, newGame, loadGame } from '../game/save.js';
 import { closeSheet } from './sheets.js';
 import { keys } from '../input/controls.js';
 import { initAudio, pauseAudio, setSound, soundOn } from '../render/audio.js';
+import { fps } from '../loop.js';
 
-export function setPause(v){if(!S||S.dead)return;G.paused=v;pauseAudio(v);if(v){closeSheet();for(const k in keys)keys[k]=0;renderSpd()}$('#pause').hidden=!v;$('#pz').textContent=v?'▶':'II'}
+// Technikzeile im Pausemenü: Schnittstelle, Bildrate, Grafikstufe, Auflösung. Zum Ablesen beim Gerätetest.
+function renderTech(){const g=$('#gpu'),c=$('#c');if(!g.dataset.base)return;g.textContent=g.dataset.base+' · '+(fps?Math.round(fps)+' Bilder/s':'Bildrate noch unbekannt')+' · Grafik '+QN[quality]+' · '+c.width+'×'+c.height+' Pixel'}
+
+export function setPause(v){if(!S||S.dead)return;G.paused=v;pauseAudio(v);if(v){closeSheet();for(const k in keys)keys[k]=0;renderSpd()}$('#pause').hidden=!v;if(v)renderTech();$('#pz').textContent=v?'▶':'II'}
 export function renderQ(){$('#gq').innerHTML=Object.keys(QS).map(q=>`<button class="btn${q===quality?' on':''}" data-q="${q}">${QN[q]}<small>${q==='hoch'?'Schatten, Bloom, weite Sicht':q==='mittel'?'Schatten, mittlere Sicht':'Ohne Schatten, kurze Sicht'}</small></button>`).join('')}
 $('#gq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.q===quality)return;store.set(QK,b.dataset.q);if(S&&!S.dead&&saveGame('q'))store.set(AUTO,'1');location.reload()});
 export function renderSpd(){renderQ();$('#spd').innerHTML=SPEEDS.map(([v,n,d])=>`<button class="btn${v===G.speed?' on':''}" data-v="${v}">${n}<small>${d}</small></button>`).join('')}
