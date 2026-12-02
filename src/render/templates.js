@@ -3,6 +3,8 @@
 // Unverändert aus dem Prototyp, nur die Farbumrechnung entfällt (Color.set rechnet heute selbst nach linear).
 import * as THREE from 'three/webgpu';
 import { vn, mulberry } from '../core/util.js';
+import { growTree } from './treegen.js';
+import { ATLAS_H } from './textures.js';
 
 export const TPL={},trand=mulberry(99),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_up=new THREE.Vector3(0,1,0);
 const tr=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(_v.set(x,y,z),_q.setFromEuler(_e.set(rx,ry,rz,'YXZ')),_s.set(sx,sy,sz));
@@ -14,7 +16,7 @@ const add=(geo,color,m,o={})=>{const g=geo.index?geo.toNonIndexed():geo.clone();
  const t=o.t||0,tx=(t%4)*256,ty=Math.floor(t/4)*256,vary=o.v??.14,ins=4,cnt=p.length/3;
  for(let i=0;i<cnt;i+=3){const f=1-vary/2+trand()*vary;for(let k=0;k<3;k++){const j=i+k;P.push(p[j*3],p[j*3+1],p[j*3+2]);
   if(o.nc){nv.set(p[j*3]-o.nc[0],p[j*3+1]-o.nc[1],p[j*3+2]-o.nc[2]).normalize();nv.y+=.4;nv.normalize()}else if(o.up!=null){nv.set(n[j*3],n[j*3+1],n[j*3+2]);if(nv.y<0)nv.multiplyScalar(-1);nv.y+=o.up;nv.normalize()}else nv.set(n[j*3],n[j*3+1],n[j*3+2]);
-  N.push(nv.x,nv.y,nv.z);C.push(col.r*f,col.g*f,col.b*f);const u=uv?uv[j*2]:.5,v=uv?uv[j*2+1]:.5;UV.push((tx+ins+u*(256-2*ins))/1024,1-(ty+256-ins-v*(256-2*ins))/1024);W.push(p0?o.wfn(p0[j*3],p0[j*3+1],p0[j*3+2]):o.w||0)}}g.dispose();geo.dispose()};
+  N.push(nv.x,nv.y,nv.z);C.push(col.r*f,col.g*f,col.b*f);const u=uv?uv[j*2]:.5,v=uv?uv[j*2+1]:.5;UV.push((tx+ins+u*(256-2*ins))/1024,1-(ty+256-ins-v*(256-2*ins))/ATLAS_H);W.push(p0?o.wfn(p0[j*3],p0[j*3+1],p0[j*3+2]):o.w||0)}}g.dispose();geo.dispose()};
 const ex=build(add)||{};TPL[name]={p:new Float32Array(P),n:new Float32Array(N),c:new Float32Array(C),u:new Float32Array(UV),w:new Float32Array(W),...ex}}
 function seg(add,a,b,r0,r1,color,s=6,o={t:1}){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz);_q.setFromUnitVectors(_up,new THREE.Vector3(dx/L,dy/L,dz/L));add(cyl(r1,r0,L,s),color,new THREE.Matrix4().compose(new THREE.Vector3(a[0]+dx/2,a[1]+dy/2,a[2]+dz/2),_q.clone(),new THREE.Vector3(1,1,1)),o)}
 function lobe(add,c,r,n,tiles,core=0x1f3516,w=.5){add(ico(r*.38,0),core,tr(c[0],c[1],c[2],0,trand()*3,0,1,.8,1),{nc:c,v:.2});for(let i=0;i<n+1;i++){const s=r*(1.8+trand()*.55);add(quad(s,s),0xffffff,tr(c[0]+(trand()-.5)*r*.7,c[1]+(trand()-.5)*r*.45,c[2]+(trand()-.5)*r*.7,trand()*Math.PI,trand()*6.283,(trand()-.5)*.9),{t:tiles[i%tiles.length],nc:c,w,v:.22})}}
@@ -51,12 +53,19 @@ mk('pandanusL',add=>{seg(add,[0,-.1,0],[.5,4.2,0],.13,.1,0x9a8a70,5);for(let k=0
 mk('pfruit',add=>add(ico(.28,1),0xc98a2a,tr(0,-.35,0,0,0,0,1,1.25,1),{v:.1}));
 mk('hibiscus',add=>{seg(add,[0,-.1,0],[0,1.1,0],.17,.14,0x7a6a55,7);for(let i=0;i<3;i++){const a=i*2.1;seg(add,[0,1,0],[Math.cos(a)*.9,2.3,Math.sin(a)*.9],.11,.07,0x7a6a55,5)}for(let i=0;i<3;i++){const a=i*2.1+.5;lobe(add,[Math.cos(a),2.9+trand()*.5,Math.sin(a)],1.3,5,[14,9],0x2f5023)}});
 mk('hibiscusL',add=>{seg(add,[0,-.1,0],[0,2.2,0],.14,.1,0x7a6a55,5);lobe(add,[0,2.9,0],2,4,[14,9])});
-for(let v=0;v<2;v++)mk('tree'+v,add=>{const h=v?11:8.5,bc=0x6e5c48;seg(add,[0,-.3,0],[0,h,0],.34,.2,bc,7);seg(add,[0,h*.55,0],[2,h*.85,.5],.13,.07,bc,5);seg(add,[0,h*.65,0],[-1.7,h*.9,-.7],.12,.06,bc,5);seg(add,[0,h*.75,0],[.3,h*.95,-1.8],.1,.05,bc,5);const tl=v?[3,2]:[2,3];lobe(add,[2,h+.4,.5],3,6,tl);lobe(add,[-1.8,h+.8,-.6],2.9,6,tl);lobe(add,[.3,h+1.9,-1.6],3.1,6,tl);lobe(add,[.2,h+1.2,1.8],2.8,6,tl)});
-for(let v=0;v<2;v++)mk('tree'+v+'L',add=>{const h=v?11:8.5;seg(add,[0,-.3,0],[0,h,0],.32,.2,0x6e5c48,5);lobe(add,[1.4,h+1,-.3],3.6,5,v?[3,2]:[2,3]);lobe(add,[-1.4,h+1.5,.6],3.4,5,v?[2,3]:[3,2])});
-mk('giant',add=>{const h=17,bc=0x7a6a56;seg(add,[0,-.4,0],[0,h,0],.85,.5,bc,8);for(let i=0;i<6;i++){const a=i/6*6.283+.3;add(new THREE.ConeGeometry(1,2.6,4,1),bc,tr(Math.cos(a)*.75,1.15,Math.sin(a)*.75,0,-a,0,1.5,1,.16),{t:1})}seg(add,[0,h*.72,0],[4.2,h*.95,1],.32,.18,bc,6);seg(add,[0,h*.78,0],[-3.6,h,-1.6],.3,.16,bc,6);seg(add,[0,h*.85,0],[.5,h*1.02,3.6],.26,.14,bc,6);for(let i=0;i<4;i++){const a=i*1.57+.4;lobe(add,[Math.cos(a)*3.4,h+1.2+trand()*1.6,Math.sin(a)*3.4],3.6,7,[3,2])}});
-mk('giantL',add=>{seg(add,[0,-.4,0],[0,17,0],.85,.5,0x7a6a56,6);lobe(add,[-2,18.5,-1.5],4.5,5,[3,2]);lobe(add,[2.5,19.5,1],4.5,5,[3,2])});
-mk('sapling',add=>{seg(add,[0,-.1,0],[0,4.2,0],.08,.05,0x7a6a50,5);lobe(add,[0,4.3,0],1.1,5,[2,9])});
-mk('saplingL',add=>{seg(add,[0,-.1,0],[0,4.2,0],.08,.05,0x7a6a50,4);lobe(add,[0,4.3,0],1.2,3,[2])});
+// Regenwaldbäume, Urwaldriese und Jungbaum seit 2.12.2026 aus dem Baumgenerator (treegen.js, nach EZ-Tree).
+// Rinde Kachel 18/19, Blattzweige 16/17. Je Art eine nahe Fassung und eine einfachere für LOD 1 (gleicher Zufall,
+// damit Stamm und Hauptäste beim Wechsel ähnlich bleiben).
+const TREE=v=>{const h=v?11:8.5;return{levels:2,base:-.3,lean:.04,len:[h,h*.42,h*.2],rad:[.33,.5,.55],sec:[8,4,3],seg:[7,5,3],taper:[.6,.7,.8],gnarl:[.025,.1,.18],force:.0035,kids:[6,4],start:[0,.58,.2],angle:[0,58,42],shrink:.6,flare:.35,leafN:5,leafFrom:1,leafN2:2,leafStart:.25,leafAngle:35,leafSize:v?2.6:2.4,leafTiles:v?[17,16]:[16,17],bark:0xcfc4b2,barkTile:18,leaf:0xffffff}};
+const TREEL=v=>{const P=TREE(v);return{...P,levels:1,leafFrom:1,leafN2:0,sec:[4,2],seg:[5,3],kids:[6],leafN:5,leafSize:P.leafSize*1.9,leafStart:.3}};
+for(let v=0;v<2;v++){mk('tree'+v,add=>growTree(add,TREE(v),mulberry(700+v)));mk('tree'+v+'L',add=>growTree(add,TREEL(v),mulberry(700+v)))}
+const GIANT={levels:2,base:-.4,lean:.02,len:[17,6.5,2.8],rad:[.85,.42,.5],sec:[10,5,3],seg:[9,5,3],taper:[.55,.7,.8],gnarl:[.015,.08,.16],force:.004,kids:[7,4],start:[0,.62,.25],angle:[0,62,45],shrink:.5,flare:.5,leafN:5,leafFrom:1,leafN2:2,leafStart:.25,leafAngle:35,leafSize:3.2,leafTiles:[16,17],bark:0xe0d8c8,barkTile:19,leaf:0xf2f6ea};
+const buttress=add=>{const r=mulberry(77);for(let i=0;i<6;i++){const a=i/6*6.283+.3;add(new THREE.ConeGeometry(1,2.6,4,1),0xd0c6b4,tr(Math.cos(a)*.75,1.15,Math.sin(a)*.75,0,-a,0,1.5+r()*.4,1,.16),{t:19})}};
+mk('giant',add=>{buttress(add);return growTree(add,GIANT,mulberry(711))});
+mk('giantL',add=>{buttress(add);return growTree(add,{...GIANT,levels:1,leafFrom:1,leafN2:0,sec:[5,2],seg:[6,3],kids:[7],leafN:5,leafSize:5,leafStart:.3},mulberry(711))});
+const SAP={levels:1,base:-.1,lean:.02,len:[4.2,1.3],rad:[.075,.55],sec:[5,2],seg:[5,3],taper:[.5,.7],gnarl:[.01,.15],force:.004,kids:[5],start:[0,.62],angle:[0,48],shrink:.5,leafN:3,leafStart:.3,leafAngle:35,leafSize:1.35,leafTiles:[17,16],bark:0xc4b8a0,barkTile:18,leaf:0xffffff};
+mk('sapling',add=>growTree(add,SAP,mulberry(720)));
+mk('saplingL',add=>growTree(add,{...SAP,sec:[3,1],seg:[4,3],kids:[3],leafN:2,leafSize:1.9},mulberry(720)));
 mk('stump',add=>{add(new THREE.CylinderGeometry(.09,.1,.45,7),0x8a7050,tr(0,.2,0),{t:1})});
 mk('shrub',add=>{for(let i=0;i<3;i++){const a=i*2.1;lobe(add,[Math.cos(a)*.8,.65,Math.sin(a)*.8],1,4,[9],0x3a5a28,.3)}});
 mk('brush',add=>{for(let i=0;i<3;i++){const a=i*2.1+trand();lobe(add,[Math.cos(a),.85,Math.sin(a)],1.1,4,[3,2],0x223a19,.35)}for(let i=0;i<4;i++)add(leaf(1.9,.95,3,.24,.4),0xffffff,tr(trand()-.5,.15,trand()-.5,.8+trand()*.3,i*1.57+trand(),0),{t:7,up:.5,w:.5});for(let i=0;i<3;i++)add(leaf(1.5,.5,3,.3,.4),0xffffff,tr(0,.1,0,.65,i*2.1+.5,0),{t:5,up:.5,w:.5})});

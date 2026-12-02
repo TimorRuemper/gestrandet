@@ -10,11 +10,31 @@ export function pf(x,y,p,o=4){let s=0,a=.5,f=1,t=0;for(let i=0;i<o;i++){s+=a*pvn
 function tex(c,srgb,rep=true){const t=new THREE.CanvasTexture(c);if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,maxAniso);if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
 function pix(N,fn){const c=cv(N),x=c.getContext('2d'),im=x.createImageData(N,N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=(j*N+i)*4,v=fn(i/N,j/N,i,j);if(typeof v==='number'){const g=clamp(v,0,1)*255;im.data[o]=im.data[o+1]=im.data[o+2]=g;im.data[o+3]=255}else{im.data[o]=clamp(v[0],0,1)*255;im.data[o+1]=clamp(v[1],0,1)*255;im.data[o+2]=clamp(v[2],0,1)*255;im.data[o+3]=v[3]==null?255:clamp(v[3],0,1)*255}}x.putImageData(im,0,0);return c}
 function normalFromH(N,hf,str,aH){const A=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)A[j*N+i]=hf(i/N,j/N);const g=(i,j)=>A[((j+N)%N)*N+((i+N)%N)];return pix(N,(u,v,i,j)=>{const dx=(g(i-1,j)-g(i+1,j))*str,dy=(g(i,j+1)-g(i,j-1))*str,l=Math.hypot(dx,dy,1);return[dx/l*.5+.5,dy/l*.5+.5,1/l*.5+.5,aH?.35+g(i,j)*.65:1]})}
-export const TX={};
-function buildAtlas(){const c=cv(1024),x=c.getContext('2d'),r=mulberry(31),hsl=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
+export const TX={},ATLAS_H=2048;
+function buildAtlas(){const c=cv(1024,ATLAS_H),x=c.getContext('2d'),r=mulberry(31),hsl=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
 const T=(k,f)=>{x.save();x.translate((k%4)*256,Math.floor(k/4)*256);x.beginPath();x.rect(0,0,256,256);x.clip();f();x.restore()};
 const leafP=(px,py,len,wid,ang,fill,rib)=>{x.save();x.translate(px,py);x.rotate(ang);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(wid,-len*.45,0,-len);x.quadraticCurveTo(-wid,-len*.45,0,0);x.fillStyle=fill;x.fill();if(rib){x.strokeStyle=rib;x.lineWidth=Math.max(1,wid*.13);x.beginPath();x.moveTo(0,0);x.lineTo(0,-len*.88);x.stroke()}x.restore()};
-const cluster=(n,l0,l1,w0,w1,h0,h1,L0,L1,rad=104)=>{const L=[];for(let i=0;i<n;i++){const a=r()*6.283,d=Math.pow(r(),.55)*rad;L.push([128+Math.cos(a)*d,128+Math.sin(a)*d,a,d])}L.sort((p,q)=>q[3]-p[3]);for(const[px,py,a,d]of L){const li=L0+r()*(L1-L0)+(1-d/rad)*6;leafP(px,py,l0+r()*(l1-l0),w0+r()*(w1-w0),a+Math.PI/2+(r()-.5)*1.3,hsl(h0+r()*(h1-h0),42+r()*16,li),hsl(h0+15,35,li+12,.55))}};
+// Schattiertes Blatt (2.12.2026, Baumgenerator): Stiel, Spreite mit Querverlauf (Rippe heller, Rand dunkler), leichter Glanz,
+// Seitenadern, helle Mittelrippe. veins=false für kleine Blätter in den Büscheln.
+const sLeaf=(px,py,len,wid,ang,h,s,l,veins=true)=>{x.save();x.translate(px,py);x.rotate(ang);x.strokeStyle=hsl(h-12,s-12,l-6);x.lineWidth=Math.max(1,wid*.14);x.beginPath();x.moveTo(0,0);x.lineTo(0,-len*.12);x.stroke();x.translate(0,-len*.1);
+ const P=()=>{x.beginPath();x.moveTo(0,0);x.bezierCurveTo(wid*1.15,-len*.18,wid*.95,-len*.72,0,-len);x.bezierCurveTo(-wid*.95,-len*.72,-wid*1.15,-len*.18,0,0);x.closePath()};
+ P();const g=x.createLinearGradient(-wid,0,wid,0);g.addColorStop(0,hsl(h-2,s,l-9));g.addColorStop(.42,hsl(h+3,s+4,l+5));g.addColorStop(.5,hsl(h+6,s,l+8));g.addColorStop(.58,hsl(h,s,l+1));g.addColorStop(1,hsl(h-4,s,l-12));x.fillStyle=g;x.fill();
+ x.save();x.clip();const g2=x.createLinearGradient(0,0,0,-len);g2.addColorStop(0,'rgba(255,255,225,0)');g2.addColorStop(.55,'rgba(255,255,225,.16)');g2.addColorStop(1,'rgba(255,255,225,0)');x.fillStyle=g2;x.fillRect(-wid*.15,-len,wid*1.3,len);
+ if(veins){x.strokeStyle=hsl(h+10,s-8,l+13,.42);x.lineWidth=1;for(let k=1;k<9;k++){const y=-len*k/9.5;for(const sd of[-1,1]){x.beginPath();x.moveTo(0,y);x.quadraticCurveTo(sd*wid*.5,y-len*.05,sd*wid*1.1,y-len*.14);x.stroke()}}}x.restore();
+ x.strokeStyle=hsl(h+12,s-10,l+20,.75);x.lineWidth=veins?1.6:1;x.beginPath();x.moveTo(0,0);x.lineTo(0,-len*.92);x.stroke();P();x.strokeStyle=hsl(h-6,s,l-16,.55);x.lineWidth=1;x.stroke();x.restore()};
+// Blattzweig wie die Blatt-Texturen von EZ-Tree: Zweig von unten Mitte nach oben, wechselständige Blätter, hintere dunkler.
+const spray=(n,len0,len1,wid,h0,h1,s0,l0,bend)=>{const tw=(X,Y,w0,col)=>{x.lineCap='round';for(let i=0;i<20;i++){const a=i/20,b=(i+1)/20;x.strokeStyle=hsl(28,24,col+a*8);x.lineWidth=w0*(1-a)+1;x.beginPath();x.moveTo(X(a),Y(a));x.lineTo(X(b),Y(b));x.stroke()}};
+ // Hauptzweig und zwei Seitenzweige, damit die Fläche voll wird (EZ-Tree-Texturen füllen die Kachel fast ganz)
+ const twigs=[{X:t=>128+Math.sin(t*2.4)*bend,Y:t=>254-t*230,n,s:1}];for(const sd of[-1,1]){const t0=sd<0?.28:.45,bx=twigs[0].X(t0),by=twigs[0].Y(t0);twigs.push({X:t=>bx+sd*t*78+Math.sin(t*3)*6,Y:t=>by-t*(by-40)*.8,n:Math.round(n*.6),s:.8})}
+ twigs.forEach((T,k)=>tw(T.X,T.Y,k?3:5.5,22));const Ls=[];
+ for(const T of twigs)for(let i=0;i<T.n;i++){const t=.12+.86*i/(T.n-1),sd=i%2?1:-1;Ls.push({X:T.X(t),Y:T.Y(t),a:(i===T.n-1?(r()-.5)*.3:sd*(.7+r()*.6)*(1-t*.3))+(T.X(1)-T.X(0))/400,len:(len0+r()*(len1-len0))*(1-t*.3)*T.s,d:r()})}
+ Ls.sort((p,q)=>p.d-q.d);for(const q of Ls)sLeaf(q.X,q.Y,Math.min(q.len,q.Y-4+q.len*.4),wid*q.len/len1,q.a,h0+r()*(h1-h0),s0+r()*10,l0+q.d*12)};
+// Rinde, waagrecht nahtlos (Rauschen periodisch in u). Längsrisse, Platten, helle Flechtenflecken.
+const bark=(k,base,lich,fis,str)=>{const im=x.createImageData(256,256);for(let j=0;j<256;j++)for(let i=0;i<256;i++){const u=i/256,v=j/256,wp=pf(u*4+.3,v*4,4,3)*.35,
+ rr=1-Math.abs(pf(u*fis+wp*2,v*.8,fis,4)-.5)*2,crack=Math.pow(rr,6),plate=pf(u*16,v*5,16,4),fine=pvn(u*64,v*24,64),li=smooth(.6,.7,pf(u*5+7,v*5+3,5,4))*lich,
+ k=(.72+.5*(plate-.5)*str+.18*(fine-.5))*(1-.62*crack),o=(j*256+i)*4,c=[base[0]*k,base[1]*k,base[2]*k].map((q,n)=>q+(([.66,.69,.6][n]*k*1.1)-q)*li);
+ im.data[o]=clamp(c[0],0,1)*255;im.data[o+1]=clamp(c[1],0,1)*255;im.data[o+2]=clamp(c[2],0,1)*255;im.data[o+3]=255}x.putImageData(im,(k%4)*256,Math.floor(k/4)*256)};
+const cluster=(n,l0,l1,w0,w1,h0,h1,L0,L1,rad=104)=>{const L=[];for(let i=0;i<n;i++){const a=r()*6.283,d=Math.pow(r(),.55)*rad;L.push([128+Math.cos(a)*d,128+Math.sin(a)*d,a,d])}L.sort((p,q)=>q[3]-p[3]);for(const[px,py,a,d]of L){const li=L0+r()*(L1-L0)+(1-d/rad)*6;sLeaf(px,py,l0+r()*(l1-l0),w0+r()*(w1-w0),a+Math.PI/2+(r()-.5)*1.3,h0+r()*(h1-h0),42+r()*16,li,false)}};
 const frond=(hue,sat,l0,l1,pin)=>{for(const side of[-1,1])for(let i=0;i<50;i++){const t=i/50,y=252-t*246,Lf=(Math.pow(Math.sin(Math.PI*Math.min(1,t*1.12)),.65)*106+8)*(pin?.78:1),ang=side*(1.0-t*.35)+(r()-.5)*.08;x.save();x.translate(128+Math.sin(t*3)*3,y);x.rotate(ang);x.fillStyle=hsl(hue+r()*14,sat,l0+r()*(l1-l0));x.beginPath();x.moveTo(-2.8,0);x.quadraticCurveTo(-3,-Lf*.5,0,-Lf);x.quadraticCurveTo(3,-Lf*.5,2.8,0);x.fill();if(pin)for(let k=1;k<7;k++){leafP(0,-Lf*k/7,Lf*.2,4,.9,hsl(hue,sat,l0+6),null);leafP(0,-Lf*k/7,Lf*.2,4,-.9,hsl(hue,sat,l0+4),null)}x.restore()}x.strokeStyle=hsl(hue-15,28,l1+8);x.lineWidth=4.5;x.lineCap='round';x.beginPath();x.moveTo(128,256);x.quadraticCurveTo(134,128,128,6);x.stroke()};
 T(0,()=>{x.fillStyle='#fff';x.fillRect(0,0,256,256)});
 T(1,()=>{x.fillStyle='#d2cfca';x.fillRect(0,0,256,256);for(let i=0;i<520;i++){const g=105+r()*130|0,xx=r()*256;x.strokeStyle=`rgba(${g},${g-4},${g-10},${.25+r()*.5})`;x.lineWidth=1+r()*3.2;x.beginPath();x.moveTo(xx,-4);x.bezierCurveTo(xx+(r()-.5)*14,85,xx+(r()-.5)*14,170,xx+(r()-.5)*10,260);x.stroke()}});
@@ -32,6 +52,11 @@ T(12,()=>{for(let i=0;i<70;i++){const bx=128+(r()-.5)*150,h=170+r()*86,lean=(r()
 T(13,()=>{const im=x.createImageData(256,256);for(let j=0;j<256;j++)for(let i=0;i<256;i++){const n=pf(i/64,j/64,4,5),rr=1-Math.abs(pf(i/40+3,j/40+1,6.4,3)-.5)*2,v=clamp(.8+.3*(n-.5)-.32*Math.pow(rr,10),0,1)*255,o=(j*256+i)*4;im.data[o]=v;im.data[o+1]=v;im.data[o+2]=v*.97;im.data[o+3]=255}x.putImageData(im,256,768)});
 T(14,()=>{cluster(200,13,22,5,9,86,112,24,40);for(let i=0;i<9;i++){const px=40+r()*176,py=40+r()*176;for(let k=0;k<5;k++){x.fillStyle=hsl(42+r()*10,90,58);leafP(px,py,16,9,k/5*6.283,x.fillStyle,null)}x.fillStyle=hsl(10,80,35);x.beginPath();x.arc(px,py,3,0,7);x.fill()}});
 T(15,()=>{for(let i=0;i<150;i++){const px=128+(r()-.5)*190,py=128+(r()-.5)*190,s=7+r()*7;x.fillStyle=hsl(95+r()*25,45,24+r()*18);x.beginPath();x.arc(px-s*.35,py,s*.55,0,7);x.arc(px+s*.35,py,s*.55,0,7);x.moveTo(px-s*.85,py+s*.1);x.lineTo(px,py+s*1.1);x.lineTo(px+s*.85,py+s*.1);x.fill()}});
+// 16/17: Blattzweige für den Baumgenerator (dunkel glänzend, heller und kleiner), 18/19: Rinde Regenwaldbaum, Urwaldriese
+T(16,()=>spray(11,62,84,22,104,122,40,22,10));
+T(17,()=>spray(13,48,64,16,88,108,44,28,14));
+bark(18,[.6,.52,.42],.45,14,1);
+bark(19,[.74,.7,.62],.8,6,.7);
 const t=tex(c,true,false);t.anisotropy=Math.min(4,maxAniso);return t}
 export function buildTextures(){const N=256;
 TX.sand=tex(pix(N,(u,v)=>.84+.14*(pf(u*8,v*8,8,3)-.5)+.18*(pvn(u*96,v*96,96)-.5)+.035*Math.sin((u*5+pf(u*4,v*4,4,2)*1.4)*Math.PI*6)));

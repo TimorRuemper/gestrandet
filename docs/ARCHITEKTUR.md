@@ -49,6 +49,7 @@ src/
     textures.js           prozedurale Texturen, Blatt-Atlas                                         (01)
     materials.js          Vegetation (Wind) und Gelände-Splatting in TSL, Baumaterialien            (01)
     templates.js          Pflanzen- und Steinvorlagen                                               (02)
+    treegen.js            Baumgenerator nach EZ-Tree (Äste rekursiv, Blattzweige), für templates.js
     draw.js               Zeichenfunktionen je Objekttyp                                            (03)
     chunks.js             Chunk-Streaming, LOD, Ferngelände                                         (05)
     ocean.js              Meeresdaten: Tiefen-/Rifftextur, Dünung, Strandbrandung (Phase 2)

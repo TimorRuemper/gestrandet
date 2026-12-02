@@ -59,6 +59,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 - Wasser: eigener ShaderMaterial mit Tiefentextur aus `H`, Fresnel, Glanzlicht, Uferschaum, Riffbrandung.
 - Gelände: MeshStandardMaterial mit Splatting (Sand, Gras, Fels, Laubstreu) über eigenes Vertex-Attribut, prozedurale Detailtexturen.
 - Vegetation: ein Material pro Chunk, prozeduraler Blatt-Atlas (Canvas), Alpha-Test, Wind im Vertex-Shader, Kugelnormalen für Kronen, Schatten mit Alpha-Depth-Material.
+- Bäume seit 2.12.2026 aus einem Baumgenerator nach EZ-Tree (`render/treegen.js`, Artikel „Fractals to Forests“, Codrops): rekursive, knorrige Äste mit Rinde, Blattzweige als gekreuzte Flächen. Atlas 1024 × 2048, neue Kacheln 16/17 (Blattzweige), 18/19 (Rinde). Regenwaldbaum etwa 1300 Dreiecke nah, 230 in LOD 1; Urwaldriese 1700. Blätter in den Büscheln (Gebüsch, Strandeibisch) jetzt schattiert.
 - Gras: InstancedBufferGeometry, bis 150.000 Halme in einem Fenster um die Figur, Höhe und Dichte aus einer Höhentextur, Wind, Halme biegen sich von der Figur weg.
 - Bloom nur auf Hoch (EffectComposer, UnrealBloomPass).
 - Feuer und Fackel als additive Sprites mit Rauch.
@@ -70,7 +71,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 
 - Leistung auf echten Handys ungeprüft. Am Mac (Browser-Panel, Hoch, Bloom, doppelte Pixeldichte): WebGPU 31 statt 21 Bilder pro Sekunde wie der Prototyp.
 - Plain JavaScript, noch kein TypeScript.
-- Palmen und Bäume prozedural (Palmen seit Phase 2 mit geschwungenen, glatt schattierten Stämmen), keine echten Modelle.
+- Palmen und Bäume prozedural (Palmen seit Phase 2 mit geschwungenen Stämmen, Bäume seit 2.12.2026 aus dem Baumgenerator), Texturen gezeichnet statt Fotos.
 - Wasser ohne Lichtbrechung (kein Blick durch verzerrtes Wasser), Riffbrandung als Schaum und Dünung, nicht als überschlagende Welle.
 - Ton prozedural (Rauschen und kurze Ereignisse), keine echten Aufnahmen. ElevenLabs-Erzeugung scheiterte am 2.12.2026, weil ElevenLabs den Gratiszugang des Kontos gesperrt hat (nur mit Bezahlplan).
 - Kamera-Kollision nur gegen Baumkronen als Kugeln.
