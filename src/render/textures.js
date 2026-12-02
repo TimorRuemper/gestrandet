@@ -3,6 +3,7 @@
 import * as THREE from 'three/webgpu';
 import { clamp, smooth, mulberry, PERM } from '../core/util.js';
 import { maxAniso } from './renderer.js';
+import { quality } from '../config.js';
 
 export function cv(n,m=n){const c=document.createElement('canvas');c.width=n;c.height=m;return c}
 export function pvn(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,w=a=>((a%p)+p)%p,h=(a,b)=>PERM[(PERM[w(a)&255]+w(b))&255]/255,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
@@ -11,6 +12,17 @@ function tex(c,srgb,rep=true){const t=new THREE.CanvasTexture(c);if(rep)t.wrapS=
 function pix(N,fn){const c=cv(N),x=c.getContext('2d'),im=x.createImageData(N,N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=(j*N+i)*4,v=fn(i/N,j/N,i,j);if(typeof v==='number'){const g=clamp(v,0,1)*255;im.data[o]=im.data[o+1]=im.data[o+2]=g;im.data[o+3]=255}else{im.data[o]=clamp(v[0],0,1)*255;im.data[o+1]=clamp(v[1],0,1)*255;im.data[o+2]=clamp(v[2],0,1)*255;im.data[o+3]=v[3]==null?255:clamp(v[3],0,1)*255}}x.putImageData(im,0,0);return c}
 function normalFromH(N,hf,str,aH){const A=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)A[j*N+i]=hf(i/N,j/N);const g=(i,j)=>A[((j+N)%N)*N+((i+N)%N)];return pix(N,(u,v,i,j)=>{const dx=(g(i-1,j)-g(i+1,j))*str,dy=(g(i,j+1)-g(i,j-1))*str,l=Math.hypot(dx,dy,1);return[dx/l*.5+.5,dy/l*.5+.5,1/l*.5+.5,aH?.35+g(i,j)*.65:1]})}
 export const TX={},ATLAS_H=2048;
+// Fotos (CC0, Poly Haven, Lizenz in docs/ASSETS.md): Sand und nasser Sand als 1K-Kacheln, Palmrinde als Kachel 11 im Atlas.
+// Auf Niedrig nur die Rinde (32 KB), Sand bleibt prozedural. Fehlt eine Datei, bleibt die gemalte Fassung.
+export const PH={};
+export async function loadPhotos(){const base=import.meta.env.BASE_URL||'./',L=new THREE.TextureLoader(),
+ get=f=>L.loadAsync(base+'tex/'+f).catch(e=>{console.warn('Textur fehlt:',f,e);return null}),
+ rep=(t,srgb)=>{if(!t)return null;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,maxAniso);if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
+ const names=['palmrinde.jpg',...(quality==='niedrig'?[]:['sand_diff.jpg','sand_nor.jpg','nasssand_diff.jpg','nasssand_nor.jpg'])];
+ const [bark,sd,sn,wd,wn]=await Promise.all(names.map(get));
+ PH.bark=bark&&bark.image;
+ // Sand-Fotos als Detailtextur ohne sRGB-Umrechnung, wie die gemalte Sandtextur (Werte um 0,84 wirken als Faktor).
+ if(sd&&sn&&wd&&wn){PH.sand=rep(sd);PH.sandN=rep(sn);PH.wet=rep(wd);PH.wetN=rep(wn)}}
 function buildAtlas(){const c=cv(1024,ATLAS_H),x=c.getContext('2d'),r=mulberry(31),hsl=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
 const T=(k,f)=>{x.save();x.translate((k%4)*256,Math.floor(k/4)*256);x.beginPath();x.rect(0,0,256,256);x.clip();f();x.restore()};
 const leafP=(px,py,len,wid,ang,fill,rib)=>{x.save();x.translate(px,py);x.rotate(ang);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(wid,-len*.45,0,-len);x.quadraticCurveTo(-wid,-len*.45,0,0);x.fillStyle=fill;x.fill();if(rib){x.strokeStyle=rib;x.lineWidth=Math.max(1,wid*.13);x.beginPath();x.moveTo(0,0);x.lineTo(0,-len*.88);x.stroke()}x.restore()};
@@ -47,7 +59,7 @@ T(7,()=>{x.save();x.translate(128,254);x.beginPath();x.moveTo(0,0);x.bezierCurve
 T(8,()=>{for(let i=0;i<13;i++){const a=-.62+i*.1+(r()-.5)*.06,L=190+r()*60,w=5+r()*3;x.save();x.translate(128+(r()-.5)*10,258);x.rotate(a);x.fillStyle=hsl(88+r()*22,44,26+r()*14);x.beginPath();x.moveTo(-w,0);x.quadraticCurveTo(-w*.7,-L*.6,0,-L);x.quadraticCurveTo(w*.7,-L*.6,w,0);x.fill();x.strokeStyle=hsl(80,35,48,.6);x.lineWidth=1.2;x.beginPath();x.moveTo(0,0);x.lineTo(0,-L*.95);x.stroke();x.restore()}});
 T(9,()=>cluster(280,12,20,5,8,84,110,27,46));
 T(10,()=>frond(34,28,32,48,false));
-T(11,()=>{x.fillStyle='#c6bcae';x.fillRect(0,0,256,256);for(let y=0;y<256;){const h=10+r()*12;x.fillStyle=`rgba(80,70,58,${.08+r()*.12})`;x.beginPath();x.moveTo(0,y);for(let xx=0;xx<=256;xx+=16)x.lineTo(xx,y+(r()-.5)*3);x.lineTo(256,y+2+r()*2);x.lineTo(0,y+2+r()*2);x.fill();y+=h}for(let i=0;i<60;i++){x.fillStyle=`rgba(${100+r()*80|0},${95+r()*70|0},${80+r()*60|0},.18)`;x.fillRect(r()*256,r()*256,8+r()*30,4+r()*20)}for(let i=0;i<240;i++){const g=120+r()*100|0;x.strokeStyle=`rgba(${g},${g},${g-8},.35)`;x.lineWidth=1;const xx=r()*256;x.beginPath();x.moveTo(xx,0);x.lineTo(xx+(r()-.5)*6,256);x.stroke()}});
+T(11,()=>{if(PH.bark){x.drawImage(PH.bark,0,0,256,256);return}x.fillStyle='#c6bcae';x.fillRect(0,0,256,256);for(let y=0;y<256;){const h=10+r()*12;x.fillStyle=`rgba(80,70,58,${.08+r()*.12})`;x.beginPath();x.moveTo(0,y);for(let xx=0;xx<=256;xx+=16)x.lineTo(xx,y+(r()-.5)*3);x.lineTo(256,y+2+r()*2);x.lineTo(0,y+2+r()*2);x.fill();y+=h}for(let i=0;i<60;i++){x.fillStyle=`rgba(${100+r()*80|0},${95+r()*70|0},${80+r()*60|0},.18)`;x.fillRect(r()*256,r()*256,8+r()*30,4+r()*20)}for(let i=0;i<240;i++){const g=120+r()*100|0;x.strokeStyle=`rgba(${g},${g},${g-8},.35)`;x.lineWidth=1;const xx=r()*256;x.beginPath();x.moveTo(xx,0);x.lineTo(xx+(r()-.5)*6,256);x.stroke()}});
 T(12,()=>{for(let i=0;i<70;i++){const bx=128+(r()-.5)*150,h=170+r()*86,lean=(r()-.5)*40;x.strokeStyle=hsl(70+r()*25,32,32+r()*22);x.lineWidth=2+r()*2;x.beginPath();x.moveTo(bx,257);x.quadraticCurveTo(bx+lean*.4,256-h*.5,bx+lean,256-h);x.stroke();if(r()<.12){x.fillStyle=hsl(30,40,30);x.fillRect(bx+lean-2,256-h,4,16)}}});
 T(13,()=>{const im=x.createImageData(256,256);for(let j=0;j<256;j++)for(let i=0;i<256;i++){const n=pf(i/64,j/64,4,5),rr=1-Math.abs(pf(i/40+3,j/40+1,6.4,3)-.5)*2,v=clamp(.8+.3*(n-.5)-.32*Math.pow(rr,10),0,1)*255,o=(j*256+i)*4;im.data[o]=v;im.data[o+1]=v;im.data[o+2]=v*.97;im.data[o+3]=255}x.putImageData(im,256,768)});
 T(14,()=>{cluster(200,13,22,5,9,86,112,24,40);for(let i=0;i<9;i++){const px=40+r()*176,py=40+r()*176;for(let k=0;k<5;k++){x.fillStyle=hsl(42+r()*10,90,58);leafP(px,py,16,9,k/5*6.283,x.fillStyle,null)}x.fillStyle=hsl(10,80,35);x.beginPath();x.arc(px,py,3,0,7);x.fill()}});

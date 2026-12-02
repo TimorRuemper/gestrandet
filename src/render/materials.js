@@ -1,8 +1,8 @@
 // Materialien. Vegetation und Gelände sind in TSL geschrieben (ersetzt die onBeforeCompile-Shader des Prototyps)
 // und laufen damit unter WebGPU und WebGL 2 gleich.
 import * as THREE from 'three/webgpu';
-import { Fn, If, Discard, attribute, texture, positionLocal, positionWorld, normalViewGeometry, materialColor, materialRoughness, uv, vertexColor, vec2, vec3, sin, cos, mix, min, exp, smoothstep } from 'three/tsl';
-import { TX } from './textures.js';
+import { Fn, If, Discard, attribute, texture, normalMap, positionLocal, positionWorld, normalViewGeometry, materialColor, materialRoughness, uv, vertexColor, vec2, vec3, sin, cos, mix, min, exp, smoothstep } from 'three/tsl';
+import { TX, PH } from './textures.js';
 import { C, uP, uR, T0, WIND } from './renderer.js';
 import { oceanAt, eFrom, SWASH_H, uCaustic } from './ocean.js';
 
@@ -27,25 +27,48 @@ function vegetationMaterial(hl = false) {
 // Gelände: Grundfarbe aus Vertex-Farben, darüber vier Detailtexturen nach Splat-Gewichten (Sand, Gras, Fels, Laubstreu)
 // und eine großräumige Helligkeitsvariation. Das Ferngelände verwirft alles innerhalb des Chunk-Radius um die Figur.
 function terrainMaterial(far) {
+  const photo = !!PH.sand;
   const m = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: .96, metalness: 0, normalMap: TX.gn, normalScale: new THREE.Vector2(.38, .38) });
   const sp = attribute('splat', 'vec4');
   const q = positionWorld.xz;
-  const det = texture(TX.sand, q.mul(.22)).rgb.mul(sp.x)
+  // Phase 2: nasser Sand bis über die Höhe der Strandbrandung (dunkel, glänzend) und Kaustiken auf dem Grund unter Wasser.
+  const y = positionWorld.y, oc = oceanAt(q), e = eFrom(oc), seaSide = smoothstep(.93, .97, e);
+  const wet = smoothstep(SWASH_H + .38, SWASH_H + .02, y).mul(seaSide);
+  // Sand: Foto (Aerial Beach 01) statt gemalter Textur. Das Foto ist sehr gleichmäßig, daher Kontrast verstärkt und auf
+  // die Helligkeit der alten Detailtextur (0,84) gebracht; die Farbe kommt weiter aus den Vertex-Farben.
+  // Nasser Streifen: Damp Beach Sand 02, bezogen auf den Mittelwert des trockenen Fotos, dunkelt also von selbst ab (etwa 0,6).
+  // Gelände-UV ist xz/7, Sand also alle 3 m (uv * 2,33), nasser Sand alle 2,5 m.
+  let sandDet;
+  if (photo) {
+    const k = .84 / .524;
+    const st = texture(PH.sand, uv().mul(2.33)).rgb, stl = st.r.add(st.g).add(st.b).div(3);
+    const dry = mix(vec3(stl, stl, stl), st, .5).mul(2.6 * k).sub(1.6 * .524 * k);
+    const wt = texture(PH.wet, uv().mul(2.8)).rgb, wl = wt.r.add(wt.g).add(wt.b).div(3);
+    const wetC = mix(vec3(wl, wl, wl), wt, .55).mul(k);
+    sandDet = mix(dry, wetC, wet);
+  } else sandDet = texture(TX.sand, q.mul(.22)).rgb;
+  const det = sandDet.mul(sp.x)
     .add(texture(TX.grass, q.mul(.17)).rgb.mul(sp.y))
     .add(texture(TX.rock, q.mul(.11)).rgb.mul(sp.z))
     .add(texture(TX.litter, q.mul(.19)).rgb.mul(sp.w));
   const macro = texture(TX.grass, q.mul(.0123)).g.mul(.32).add(.84);
-  // Phase 2: nasser Sand bis über die Höhe der Strandbrandung (dunkel, glänzend) und Kaustiken auf dem Grund unter Wasser.
-  const y = positionWorld.y, oc = oceanAt(q), e = eFrom(oc), seaSide = smoothstep(.93, .97, e);
-  const wet = smoothstep(SWASH_H + .38, SWASH_H + .02, y).mul(seaSide);
   const under = smoothstep(.05, .6, y.negate()).mul(seaSide).mul(exp(y.mul(.12)));
   const rq = vec2(q.x.mul(.8).sub(q.y.mul(.6)), q.x.mul(.6).add(q.y.mul(.8)));
   const caus = min(texture(TX.caus, q.mul(.09).add(T0.mul(vec2(.021, .013)))).r, texture(TX.caus, rq.mul(.115).sub(T0.mul(vec2(.016, -.012)))).r).mul(3.2);
   // materialColor bleibt drin, damit material.color (Regen dunkelt den Boden) weiter wirkt.
   // Unter Wasser schluckt die Wassersäule zuerst Rot, dann Grün: heller Sand wird türkis, tiefer Grund blau.
+  // Mit Foto dunkelt der nasse Sand schon über die Textur, die pauschale Abdunklung gilt dann nur für den Rest.
+  const wetDark = photo ? wet.mul(sp.x.oneMinus()) : wet;
   const wd = y.negate().max(0).mul(seaSide), absorb = exp(vec3(wd.mul(-.55), wd.mul(-.11), wd.mul(-.08)));
-  const col = materialColor.mul(det).mul(macro.mul(1.05)).mul(mix(1, .6, wet)).mul(caus.mul(under).mul(uCaustic).add(1)).mul(absorb);
+  const col = materialColor.mul(det).mul(macro.mul(1.05)).mul(mix(1, .6, wetDark)).mul(caus.mul(under).mul(uCaustic).add(1)).mul(absorb);
   m.roughnessNode = mix(materialRoughness, .2, wet.mul(.85));
+  // Normalen: auf Sand die Rippel aus dem Foto (trocken stärker, nass flacher), sonst die gemalte Normalenkarte.
+  // Gemischt wird im Tangentenraum, beide Karten laufen über dieselbe UV, also eine TBN-Rechnung.
+  if (photo && !far) {
+    const nS = mix(texture(PH.sandN, uv().mul(2.33)).rgb, texture(PH.wetN, uv().mul(2.8)).rgb, wet);
+    const packed = mix(texture(TX.gn, uv()).rgb, nS, sp.x), s_ = mix(.38, mix(1.1, .7, wet), sp.x);
+    m.normalNode = normalMap(packed, vec2(s_, s_));
+  }
   m.colorNode = far ? Fn(() => { If(q.sub(uP.xz).length().lessThan(uR), () => { Discard() }); return col })() : col;
   return m;
 }

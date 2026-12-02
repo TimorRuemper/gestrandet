@@ -60,6 +60,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 - Gelände: MeshStandardMaterial mit Splatting (Sand, Gras, Fels, Laubstreu) über eigenes Vertex-Attribut, prozedurale Detailtexturen.
 - Vegetation: ein Material pro Chunk, prozeduraler Blatt-Atlas (Canvas), Alpha-Test, Wind im Vertex-Shader, Kugelnormalen für Kronen, Schatten mit Alpha-Depth-Material.
 - Bäume seit 2.12.2026 aus einem Baumgenerator nach EZ-Tree (`render/treegen.js`, Artikel „Fractals to Forests“, Codrops): rekursive, knorrige Äste mit Rinde, Blattzweige als gekreuzte Flächen. Atlas 1024 × 2048, neue Kacheln 16/17 (Blattzweige), 18/19 (Rinde). Regenwaldbaum etwa 1300 Dreiecke nah, 230 in LOD 1; Urwaldriese 1700. Blätter in den Büscheln (Gebüsch, Strandeibisch) jetzt schattiert.
+- Fotos (2.12.2026, CC0 Poly Haven, `docs/ASSETS.md`): Sand mit Windrippeln und nasser Streifen an der Wasserlinie als Detail- und Normalenkarten im Gelände-Shader (nicht auf Niedrig), Palmrinde mit Ringen als Atlas-Kachel 11. Sand-Fotos laufen ohne sRGB-Umrechnung als Faktor wie die alte Detailtextur.
 - Gras: InstancedBufferGeometry, bis 150.000 Halme in einem Fenster um die Figur, Höhe und Dichte aus einer Höhentextur, Wind, Halme biegen sich von der Figur weg.
 - Bloom nur auf Hoch (EffectComposer, UnrealBloomPass).
 - Feuer und Fackel als additive Sprites mit Rauch.
@@ -71,7 +72,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 
 - Leistung auf echten Handys ungeprüft. Am Mac (Browser-Panel, Hoch, Bloom, doppelte Pixeldichte): WebGPU 31 statt 21 Bilder pro Sekunde wie der Prototyp.
 - Plain JavaScript, noch kein TypeScript.
-- Palmen und Bäume prozedural (Palmen seit Phase 2 mit geschwungenen Stämmen, Bäume seit 2.12.2026 aus dem Baumgenerator), Texturen gezeichnet statt Fotos.
+- Palmen und Bäume prozedural (Palmen seit Phase 2 mit geschwungenen Stämmen, Bäume seit 2.12.2026 aus dem Baumgenerator). Texturen gezeichnet, außer Sand, nassem Sand und Palmrinde (Fotos seit 2.12.2026).
 - Wasser ohne Lichtbrechung (kein Blick durch verzerrtes Wasser), Riffbrandung als Schaum und Dünung, nicht als überschlagende Welle.
 - Ton seit 2.12.2026 aus 14 ElevenLabs-Aufnahmen (`public/sfx/`, Bezahlplan), Schleifen statt Variation: lange Sitzungen können sich wiederholen. Fels- und Wasserschritte, Rascheln und Paddel noch prozedural.
 - Kamera-Kollision nur gegen Baumkronen als Kugeln.
@@ -86,11 +87,11 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 5. Git einrichten, Hosting (GitHub Pages, Netlify oder Vercel), Test am iPhone im WLAN.
 6. Spielstände kompatibel halten oder Migrationspfad anbieten.
 
-### Phase 2: Optik Richtung Palm Cove (umgesetzt 1.12.2026, Godrays und Asset-Einbau offen; Brief: `docs/OPTIK.md`, Assets: `docs/ASSETS.md`)
+### Phase 2: Optik Richtung Palm Cove (umgesetzt 1.12.2026, CC0-Texturen 2.12.2026, Godrays offen; Brief: `docs/OPTIK.md`, Assets: `docs/ASSETS.md`)
 1. Wasser: Wellengeometrie, brechende Brandung am Riff, Schaumspuren, Kaustiken auf dem Grund, nasser glänzender Sand an der Wasserlinie.
 2. Palmen: geschwungene Stämme mit Ringwülsten, volle Kronen, abgestorbene Wedel.
 3. Stimmung: Farbkorrektur, Höhennebel, Sonnenglitzern, eventuell Godrays.
-4. Echte CC0-Assets prüfen (Poly Haven, Quaternius, Kenney), mit Lizenzangabe.
+4. Echte CC0-Assets prüfen (Poly Haven, Quaternius, Kenney), mit Lizenzangabe. Eingebaut 2.12.2026: Sand, nasser Sand und Palmrinde von Poly Haven (`public/tex/`, 623 KB).
 
 ### Phase 3: Spiel (umgesetzt 1.12.2026, Werte in `docs/SYSTEME.md`; Ton am 2.12.2026 aus ElevenLabs-Aufnahmen, prozedural als Rückfall)
 Tiere und Jagd, verderbliche Nahrung, Stürme, Schwimmen und Floß, Sound (ElevenLabs, Flow „Gestrandet Sound“), Rettungs-Modus mit Signalfeuer.
@@ -100,6 +101,7 @@ Tiere und Jagd, verderbliche Nahrung, Stürme, Schwimmen und Floß, Sound (Eleve
 - `npm test`: Weltgenerierung identisch mit dem Prototyp (Node, ohne Browser).
 - `npm run dev`, dann `node tools/shot.mjs <url> [js] [breite höhe] [--gl]`: lädt das Spiel in Chromium (Playwright, SwiftShader), startet ein neues Spiel, führt optional JavaScript aus, Screenshots in `shots/`. Ohne `--gl` WebGPU, mit `--gl` WebGL 2.
 - `node tools/compare.mjs [szenen]`: dieselben Szenen (meer, wald, abend, nacht, krater, regen) im Prototyp und neu, `shots/cmp_*`.
+- `node tools/vorher_nachher.mjs <url> <tag> [szenen] --gl`: Szenen (strand, nass, palmnah …) bei 390 × 844 für den Vergleich zweier Fassungen auf zwei Ports. SwiftShader-WebGPU lädt und übersetzt die Shader, verliert beim Rendern aber das Gerät (auch vor dem 2.12.2026), daher Bilder mit `--gl`.
 - `node tools/sound.mjs [--only=strand,nacht] [--dir=dist --name=alt]`: nimmt den Ton in sieben Szenen auf (`shots/snd_*.wav`), misst Pegel, Energie je Band und schmale Spitzen (Pfeifen). Läuft mit jeder Fassung.
 - Für Bildrate und Optik mit echter GPU das Browser-Panel nutzen; SwiftShader ist nur für Korrektheit.
 - `window.__g` gibt Debug-Zugriff (Spielzustand `S`, Sitzung `G`, Objekte, Kamera, Teleport per `player.position`, `snap()`, `rebuildAll()`, `setView(yaw,pitch,zoom)`, `pick()`, `backend`).
