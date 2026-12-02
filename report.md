@@ -36,7 +36,7 @@ Nicht geprüft: echtes iPhone (Leistung, WebGPU in Safari), Hosting (Repo noch n
 | 1 ✓ | Umgebungslicht dreimal zu stark | SkyMesh liefert rohe HDR-Werte | Ausgabekurve des alten Sky.js nachgebaut |
 | 2 ✓ | Wasser zu weiß | Compute-Wellen zu steil, glatt | nur große Ebene aus Compute, Ausblendung in der Ferne |
 | 3 ✓ | leere catch-Blöcke in loadGame (aus dem Prototyp) | stumm | kommentiert, Fehlerfall ist darunter behandelt |
-| 4 ? | Zoom gesperrt (`maximum-scale=1, user-scalable=no`, RX-A11Y-02) | wie im Prototyp | Vorschlag: entfernen. `touch-action:none` verhindert Seitenzoom ohnehin, iOS ignoriert die Sperre. Nicht geändert, weil außerhalb des Umzugs |
+| 4 ✓ | Zoom gesperrt (`maximum-scale=1, user-scalable=no`, RX-A11Y-02) | wie im Prototyp | am 2.12.2026 entfernt, siehe Nachtrag am Ende |
 | 5 ? | einzelne Farbwerte statt Tokens, 600-ms-Übergang, Breiten-Übergang, `backdrop-filter` ohne Fallback (RYUX-Scan, Warnungen) | wie im Prototyp | Vorschlag für eine spätere UI-Runde |
 | 6 ? | Fernwasser 7 % heller als im Prototyp | | Phase 2 baut das Wasser neu |
 
@@ -140,4 +140,26 @@ CODE QUALITY   PASS · Build, 13 Tests, Lint; Spiellogik in Phase 3 nur teilweis
 VISUAL QA      NOT VERIFIED · Panel-Screenshots (Sturm, Signalfeuer, Wildschwein, Schwimmen, Startbildschirm); kein iPhone
 UNSLOP         PASS · keine neuen Effekte ohne Spielfunktion
 FINAL          FAIL
+```
+
+---
+
+# Nachtrag (2.12.2026): Zoomsperre entfernt
+
+Befund 4 aus Phase 1 ist erledigt. Im Viewport-Meta von `index.html` stehen `maximum-scale=1` und `user-scalable=no` nicht mehr. `touch-action:none` auf `html, body` verhindert den Seitenzoom im Spiel weiterhin; Bedienhilfen wie die iOS-Zoomfunktion werden nicht mehr gesperrt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm test` | 13/13 bestanden |
+| `npm run build` | läuft |
+| Screenshot 390x844 vorher/nachher (`tools/shot.mjs`, WebGPU, SwiftShader) | Oberfläche pixelgleich |
+| Touch per CDP bei 390x844, Mobilmodus | Joystick bewegt die Figur, Zwei-Finger-Spreizen auf der Leinwand lässt `visualViewport.scale` bei 1 |
+
+Nicht geprüft: echtes iPhone (Safari behandelt Pinch anders als Chromium).
+
+```
+ACCESSIBILITY  PASS · Zoomsperre entfernt (Befund 4, RX-A11Y-02); Seitenzoom im Spiel weiter durch touch-action:none verhindert
+CODE QUALITY   PASS · Test 13/13, Build
+RESPONSIVE     PASS · 390x844 vorher/nachher gleich
+VISUAL QA      NOT VERIFIED · nur headless (SwiftShader), kein iPhone
 ```
