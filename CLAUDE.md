@@ -73,7 +73,7 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 - Plain JavaScript, noch kein TypeScript.
 - Palmen und Bäume prozedural (Palmen seit Phase 2 mit geschwungenen Stämmen, Bäume seit 2.12.2026 aus dem Baumgenerator), Texturen gezeichnet statt Fotos.
 - Wasser ohne Lichtbrechung (kein Blick durch verzerrtes Wasser), Riffbrandung als Schaum und Dünung, nicht als überschlagende Welle.
-- Ton prozedural (Rauschen und kurze Ereignisse), keine echten Aufnahmen. ElevenLabs-Erzeugung scheiterte am 2.12.2026, weil ElevenLabs den Gratiszugang des Kontos gesperrt hat (nur mit Bezahlplan).
+- Ton seit 2.12.2026 aus 14 ElevenLabs-Aufnahmen (`public/sfx/`, Bezahlplan), Schleifen statt Variation: lange Sitzungen können sich wiederholen. Fels- und Wasserschritte, Rascheln und Paddel noch prozedural.
 - Kamera-Kollision nur gegen Baumkronen als Kugeln.
 
 ## Roadmap
@@ -92,8 +92,8 @@ Stand Phase 1 (three.js 0.187, WebGPU/WebGL 2, TSL). Inhaltlich wie im Prototyp,
 3. Stimmung: Farbkorrektur, Höhennebel, Sonnenglitzern, eventuell Godrays.
 4. Echte CC0-Assets prüfen (Poly Haven, Quaternius, Kenney), mit Lizenzangabe.
 
-### Phase 3: Spiel (umgesetzt 1.12.2026, Werte in `docs/SYSTEME.md`; Ton prozedural, am 2.12.2026 ohne Pfeifen neu gebaut)
-Tiere und Jagd, verderbliche Nahrung, Stürme, Schwimmen und Floß, Sound (Timor hat ElevenLabs), Rettungs-Modus mit Signalfeuer.
+### Phase 3: Spiel (umgesetzt 1.12.2026, Werte in `docs/SYSTEME.md`; Ton am 2.12.2026 aus ElevenLabs-Aufnahmen, prozedural als Rückfall)
+Tiere und Jagd, verderbliche Nahrung, Stürme, Schwimmen und Floß, Sound (ElevenLabs, Flow „Gestrandet Sound“), Rettungs-Modus mit Signalfeuer.
 
 ## Testen
 

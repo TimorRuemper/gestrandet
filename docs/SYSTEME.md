@@ -148,8 +148,13 @@ Spielziel auf dem Startbildschirm: „Überleben“ (wie bisher) oder „Gerette
 
 ### Ton (`render/audio.js`)
 
-Prozedural per WebAudio, ohne Dateien und ohne Dauertöne (neu gebaut 2.12.2026; der alte Grillen-Ton bei 4,7 kHz war ein Pfeifen im Hintergrund). Klangteppiche nur aus rosa und braunem Rauschen, nahtlos geschleift, dahinter Kompressor und Begrenzer.
+Seit 2.12.2026 aus Aufnahmen von ElevenLabs (Sound Effects v3, Bezahlplan, Flow „Gestrandet Sound“), 14 MP3 in `public/sfx/` (128 kbit/s, zusammen 3,3 MB). Sie werden nach dem ersten Klick geladen; bis dahin und bei Ladefehlern läuft der prozedurale Ton (Rauschen, kurze Ereignisse) weiter. Kette: Kompressor und Begrenzer am Ende.
 
+- Schleifen (laufen ständig, Lautstärke nach Lage): Brandung, Riff, Wind, Sturm, Regen, Dschungel am Tag, Nacht, Feuer, Schwimmen, Arbeit. Beim Laden wird Stille an den Enden abgeschnitten, auf gleiche Lautheit gebracht und das Ende in den Anfang überblendet, damit die Schleife ohne Naht läuft. Die Nachtaufnahme hat Grillen um 2 und 4 kHz; zwei Kerbfilter und ein Tiefpass nehmen sie zurück (sonst Pfeifen).
+- Einzelklänge: Donner (nahe Einschläge mit Schlag vorweg), Speerwurf, Schwein (links oder rechts je nach Richtung).
+- Schritte auf Sand, Gras und Laub: einzelne Tritte aus der Schrittaufnahme geschnitten (Spitzen in der Hüllkurve), je Boden anders gefiltert. Fels und Wasser bleiben prozedural.
+
+Prozedurale Fassung als Rückfall:
 - Brandung: einzelne Wellen alle 6,5 bis 11 s (im Sturm öfter), Anlauf, Brechen, Rücklauf mit Schaumzischen. Hörbar bis etwa 120 m landeinwärts, im Wasser laut.
 - Riffrauschen (tief, immer leise da), Wind in Böen (stärker in der Höhe, bei Regen und im Sturm), Blätterrauschen unter Bäumen.
 - Regen: Rauschen bis 4,2 kHz, Tropfen; unter Bäumen gedämpft mit schweren Einzeltropfen.

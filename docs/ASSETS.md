@@ -30,3 +30,11 @@ Wir nennen die Quellen trotzdem in den Credits, sobald etwas eingebaut ist.
 Nur Texturen von Poly Haven, in 1K, und nur dort, wo die prozeduralen Texturen am schwächsten sind: Sand, nasser Sand, Palmrinde. Modelle von Quaternius und Kenney passen stilistisch nicht zu „realistisch, leicht stilisiert“; die Palmen und Bäume bleiben prozedural (Phase 2 hat sie bereits neu modelliert).
 
 Geschätzter Umfang: 3 Texturen × 3 Karten × etwa 0,5 MB, zusammen 4 bis 5 MB im Repo und beim ersten Laden. Download und Einbau nur nach Freigabe.
+
+## Ton (eingebaut 2.12.2026)
+
+| Quelle | Lizenz | Dateien |
+|---|---|---|
+| ElevenLabs Sound Effects (Modell eleven_text_to_sound_v3), erzeugt im Flow „Gestrandet Sound“ auf Timors Bezahlkonto | Nutzungsrechte hängen am ElevenLabs-Plan (Bezahlplan); Bedingungen nicht im Einzelnen geprüft | `public/sfx/*.mp3`: surf, reef, wind, storm, rain, jungle_day, night, fire, swim, steps, work, thunder, spear, pig |
+
+Neu erzeugen: im Flow den Knoten neu laufen lassen, MP3 unter gleichem Namen nach `public/sfx/` legen. Längen: Schleifen 20 bis 25 s (Feuer 15, Schwimmen 10, Arbeit 8, Schritte 6), Donner 7, Speer 1,5, Schwein 3 s.
