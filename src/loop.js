@@ -33,7 +33,8 @@ import { camT, camHit } from './input/camera.js';
 import { toast } from './ui/hud.js';
 import { hud } from './ui/hud.js';
 import { openObj } from './ui/sheets.js';
-import { placeOK } from './ui/place.js';
+import { placeOK, SHELTER } from './ui/place.js';
+import { pose, unpose, bedSlot } from './game/pose.js';
 import { reveal } from './ui/map.js';
 
 const HZ={day:C(0xc4dbe8),dusk:C(0xf0ae7a),night:C(0x0a1220),rain:C(0x7f8b91)},ZN={day:C(0x3d7fc0),night:C(0x040812),rain:C(0x5c676e)},SC={low:C(0xffa860),high:C(0xfff2df)},MOON=C(0x8fa6ff),CLD={day:new THREE.Color(1,1,1),night:C(0x1a2232)},_fog=new THREE.Color(),_zen=new THREE.Color(),_sc=new THREE.Color(),_tc=new THREE.Color(),_sd=new THREE.Vector3(),_md=new THREE.Vector3(),_tv=new THREE.Vector3();let wetG=0,camD=14;
@@ -75,6 +76,7 @@ mov=false;if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
   else if(G.raft){ud.legL.rotation.x=ud.legR.rotation.x=-1.4;const t=now*.004;ud.armL.rotation.x=ud.armR.rotation.x=moving?Math.sin(t*2)*.7-.8:-.5}
   player.rotation.x=ENV.swim?.35+swimT*.85:0}
  if(S&&!S.dead){const hut=inHut();pp.y=G.raft?waterLevel(pp.x,pp.z)+.35+Math.sin(now*.0015)*.04:ENV.swim?waterLevel(pp.x,pp.z)-1.3+swimT*.85:H(pp.x,pp.z)+(hut?1.05:0);
+  if(G.act&&G.act.pose)pose(G.act.pose);else unpose();
   if(G.raft){const s=G.raft;s.g.position.set(pp.x,waterLevel(pp.x,pp.z)+.02+Math.sin(now*.0015)*.04,pp.z);s.g.rotation.y=player.rotation.y;s.x=pp.x;s.z=pp.z}
   tShade-=dt;if(tShade<=0){tShade=1.5;ENV.shade=near(pp.x,pp.z,6,e=>e.t==='tree'||e.t==='giant'||e.t==='hibiscus'||e.t==='pandanus'||e.t==='palm').length>0}
   tReveal-=dt;if(tReveal<=0){tReveal=.5;reveal(pp.x,pp.z,40+Math.max(0,pp.y-55)*1.6)}
@@ -82,7 +84,7 @@ mov=false;if(S&&!S.dead&&!G.paused){const ud=player.userData;let moving=false;
   G.ctxBrush=!G.act&&!G.placing&&!G.raft?near(pp.x,pp.z,2.6,e=>e.t==='brush'&&e.res.dense>0).sort((a,b)=>dist(a,pp)-dist(b,pp))[0]:null;
   const cb=$('#ctx');if(G.ctxRaft){cb.hidden=false;if(cb.dataset.m!=='raft'){cb.dataset.m='raft';cb.textContent='Vom Floß absteigen'}}else if(G.ctxBrush){cb.hidden=false;const m=S.inv.steinbeil?5:8;if(cb.dataset.m!==String(m)){cb.dataset.m=m;cb.textContent='Dickicht durchschlagen · '+m+' min'}}else cb.hidden=true;
   tHud-=dt;if(tHud<=0){tHud=.2;hud();growHair((S.t-480)/1440)}}}
-if(G.placing){const def=SD[G.placing.t],dd=def.r+1.6,f=player.rotation.y,x=pp.x+Math.sin(f)*dd,z=pp.z+Math.cos(f)*dd;G.placing.x=x;G.placing.z=z;G.placing.g.position.set(x,def.water===2?.05:H(x,z),z);G.placing.g.rotation.y=G.placing.rot;const why=placeOK(def,x,z);if(why!==G.placing.why){G.placing.why=why;ghostMat.color.setHex(why?0xff5a4a:0x9fd36b,THREE.LinearSRGBColorSpace);$('#pl-ok').disabled=!!why;$('#pl-why').textContent=why||'Passt. Mit Laufen verschiebst du den Platz.'}}
+if(G.placing){const def=SD[G.placing.t],dd=def.r+1.6,f=player.rotation.y;let x=pp.x+Math.sin(f)*dd,z=pp.z+Math.cos(f)*dd;const sh=G.placing.t==='bed'&&structs.find(s=>SHELTER(s)&&dist(s,{x,z})<SD[s.t].ri+.6);if(sh){const b=bedSlot(sh);x=b.x;z=b.z;G.placing.rot=b.rot}G.placing.x=x;G.placing.z=z;G.placing.g.position.set(x,def.water===2?.05:H(x,z),z);G.placing.g.rotation.y=G.placing.rot;const why=placeOK(def,x,z);if(why!==G.placing.why){G.placing.why=why;ghostMat.color.setHex(why?0xff5a4a:0x9fd36b,THREE.LinearSRGBColorSpace);$('#pl-ok').disabled=!!why;$('#pl-why').textContent=why||'Passt. Mit Laufen verschiebst du den Platz.'}}
 if(S&&!S.dead&&!G.paused){updFauna(dt*G.speed,now);if(lastCharge){clearCharge();S.health=Math.max(1,S.health-10);injure(1);toast('Das Wildschwein rammt dich und reißt dich von den Beinen.')}}
 for(const c of crabs){const show=c.res.alive>0&&Math.hypot(c.x-pp.x,c.z-pp.z)<90;c.g.visible=show;if(show){const t=now*.0004+c.x;const x=c.x+Math.sin(t)*1.8,z=c.z+Math.cos(t*1.3)*1.3;if(H(x,z)>.1){c.g.position.set(x,H(x,z),z);c.g.rotation.y=t*2}}}
 stormK+=((storming()?1:stormWarn()?.35:0)-stormK)*Math.min(1,dt*.25);uStorm.value=stormK;

@@ -23,6 +23,8 @@ const inside=(s,p,d=1.5)=>dist(s,p)<(SD[s.t].ri||d);
 export const underRoof=(p=ppos())=>structs.some(s=>SD[s.t].roof&&s.stage>=SD[s.t].roof&&inside(s,p));
 export const roofDicht=(p=ppos())=>{let b=0;for(const s of structs)if(SD[s.t].roof&&s.stage>=SD[s.t].roof&&inside(s,p))b=Math.max(b,stats(s,S.t).dicht);return b};
 export const bedHere=(p=ppos())=>structs.some(s=>SD[s.t].bed&&s.stage>=SD[s.t].bed&&inside(s,p,1.4));
+// Lager am Platz der Figur, eine Liegestatt geht vor (sie kann in einem Unterstand stehen).
+export const bedOf=(p=ppos())=>{const L=structs.filter(s=>SD[s.t].bed&&s.stage>=SD[s.t].bed&&inside(s,p,1.4));return L.find(s=>s.t==='bed')||L[0]};
 export const warmBonus=(p=ppos())=>{let b=0;for(const s of structs)if(SD[s.t].warm&&s.stage>=SD[s.t].roof&&inside(s,p))b=Math.max(b,SD[s.t].warm);return b};
 export const inHut=(p=ppos())=>structs.find(s=>s.t==='hut'&&s.stage>=3&&dist(s,p)<1.6);
 export function simulate(dm,mode){if(dm<=0||!S||S.dead)return;const h=dm/60,air=airTemp(),p=ppos(),roof=underRoof(p),fire=nearFire(p),run=mode==='walk'&&ENV.run;

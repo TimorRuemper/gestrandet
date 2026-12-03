@@ -10,9 +10,13 @@ import { toast } from '../ui/hud.js';
 import { SPEC, throwSpear, butchered } from './fauna.js';
 import { mountRaft, dismountRaft, landNear } from './swim.js';
 import { closeSheet, openStore, fmt1 } from '../ui/sheets.js';
+import { sitOn, lieOn, canLie, REST_LIE } from './pose.js';
 
 
 export function startAction(label,min,fn,mode='action'){closeSheet();G.act={label,total:min,done:0,fn,mode};$('#act').hidden=false;$('#act-t').textContent=label;G.moveTo=null;G.pending=null}
+// Ausruhen ohne Schlaf: rate ist die Energie pro Stunde, P die Pose (Sitzen, Boden, Liegen, siehe pose.js).
+export function startRest(label,min,rate,P){startAction(label,min,()=>toast('Du stehst wieder auf.'),'rest');G.act.seat=rate;G.act.pose=P}
+const bedIn=s=>s.t==='bed'?null:structs.find(b=>b.t==='bed'&&canLie(b)&&dist(b,s)<(SD[s.t].ri||0));
 $('#act-x').onclick=()=>{if(G.act&&!G.paused){toast(G.act.mode==='sleep'?'Du stehst auf.':'Abgebrochen.');G.act=null;$('#act').hidden=true}};
 export const spear=()=>S.inv.obsidianspeer?2:S.inv.speer?1:0;
 export function EA(e,label,min,o={}){let m=min;if(o.fast&&S.inv[o.fast[0]])m=Math.max(1,Math.round(min*o.fast[1]));
@@ -111,7 +115,9 @@ if(ok){
  if(s.t==='raft'){if(G.raft===s){info='Du sitzt auf dem Floß. Absteigen geht am Ufer.';L.push({label:'Absteigen',ok:!!landNear(),why:'Kein Ufer in Reichweite',btn:'Absteigen',run:()=>{closeSheet();dismountRaft()}})}else{info='Bereit. Paddeln geht bis zum Riff.';L.push({label:'Floß besteigen',sub:'Fischen in tieferem Wasser, an der Küste entlang',ok:!G.raft,btn:'Einsteigen',run:()=>{closeSheet();mountRaft(s)}})}}
  if(s.t==='fishtrap'){info='Fische in der Reuse: '+s.fish;if(s.fish)L.push(EA(s,'Reuse leeren',10,{fn:()=>{give('fisch',s.fish);toast('+'+s.fish+' Fisch');s.fish=0;refreshStruct(s)}}))}
  if(s.t==='hut'||s.t==='leanto'||s.t==='bed'||s.t==='lean'||s.t==='cabin')info=def.d}
-if(ok&&def.seat)for(const m of[30,60])L.push({label:'Ausruhen',btn:m+' min',min:m,ok:true,run:()=>{startAction('Ausruhen',m,()=>toast('Du stehst wieder auf.'),'rest');G.act.seat=def.seat}});
+if(ok&&def.seat)for(const m of[30,60])L.push({label:'Hinsetzen und ausruhen',btn:m+' min',min:m,ok:true,run:()=>startRest('Ausruhen',m,def.seat,sitOn(s))});
+// Auf Schlafplätzen hinlegen, ohne zu schlafen. Steht eine Liegestatt im Unterstand, legt sich die Figur auf sie.
+if(canLie(s))for(const m of[30,60])L.push({label:'Hinlegen und ausruhen',sub:'Ohne zu schlafen',btn:m+' min',min:m,ok:true,run:()=>startRest('Liegst und ruhst',m,REST_LIE,lieOn(bedIn(s)||s))});
 // Ausbessern nach Sturmschäden: Wedeldächer mit 2 Wedeln, alles andere mit 2 Ästen und einer Bindung.
 if(s.stage>=1&&(s.hp??100)<85){const k=s.t==='hut'?'pandanusblatt':'palmwedel';L.push(EA(s,'Ausbessern',20,{req:def.thatch?{[k]:2}:{ast:2,bindung:1},fn:()=>{s.hp=100},msg:def.n+' ist wieder in Schuss.'}))}
 if(ok&&def.thatch&&s.stage>=def.roof){const k=s.t==='hut'?'pandanusblatt':'palmwedel',st0=stats(s,S.t);if(st0.dry>=5)L.push(EA(s,'Dach neu decken',20,{req:{[k]:s.t==='hut'?4:3},fn:()=>{s.th=S.t},msg:'Frisch gedeckt, das Dach ist wieder dicht.'}))}
