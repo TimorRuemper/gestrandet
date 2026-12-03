@@ -102,7 +102,17 @@ Bauen heißt: Platz abstecken, dann steht ein blauer, durchscheinender Bauplan. 
 
 ### Ausruhen und Ziele
 
-Hocker, Stuhl und Bank: „Ausruhen“ 30 oder 60 min, vorgespult, Energie steigt um den Sitzwert pro Stunde, ohne zu schlafen.
+Ausruhen ohne Schlaf, je 30 oder 60 min, vorgespult (seit 3.12.2026 sitzt bzw. liegt die Figur dabei richtig, `game/pose.js`):
+
+| Wo | Energie pro Stunde |
+|---|---|
+| Auf dem Boden sitzen (Schlafen-Knopf) | +4 |
+| Hocker | +6 |
+| Stuhl, Bank | +8 |
+| Hinlegen auf einem Lager (Notdach, Unterstand, Liegestatt, Hütten) | +9 |
+| Zum Vergleich Schlaf: Boden, unter Dach, Lager | +8, +11, +14 |
+
+Beim Schlafen legt sich die Figur aufs Lager, sonst auf den Boden. Liegestatt, Hocker, Stuhl und Bank dürfen in Notdach, Unterstand und Blockhütte stehen; eine Liegestatt rastet dort auf dem Lagerplatz ein.
 
 Ziel-Leiste (`ui/goal.js`) bis Tag 3: Trinken, Notdach bauen, Feuer machen, Unterstand bauen. Zeigt fehlendes Material, Antippen gibt einen Hinweis.
 

@@ -54,7 +54,7 @@ function buildCastaway() {
   for (const [L, sx] of [[legL, -1], [legR, 1]]) {
     add(rag(new THREE.CylinderGeometry(.088, .078, .38, 12, 1, true), .05, sx * 2), MAT.shorts, 0, -.18, 0, L);
     add(cap(.062, .3), MAT.skin, 0, -.24, 0, L);
-    const knee = new THREE.Group(); knee.position.set(0, -.42, 0); knee.rotation.x = .08; L.add(knee);
+    const knee = new THREE.Group(); knee.position.set(0, -.42, 0); knee.rotation.x = .08; L.add(knee); L.userData.knee = knee;
     add(cap(.05, .28), MAT.skin, 0, -.18, -.005, knee);
     add(new THREE.SphereGeometry(.05, 10, 6), MAT.skin, 0, -.36, .045, knee, 0, 0, 0, .95, .55, 2.1);
   }
@@ -100,7 +100,7 @@ function buildCastaway() {
   torchM = new THREE.Group(); add(new THREE.CylinderGeometry(.025, .03, .6, 6), MAT.stick, 0, -.55, .18, torchM, .9);
   const tf = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.flame, color: RAW(0xffb050), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   tf.position.set(0, -.33, .42); tf.scale.set(.4, .6, 1); torchM.add(tf); torchM.userData.f = tf; torchM.visible = false; armL.add(torchM);
-  player.userData = { legL, legR, armL, armR };
+  player.userData = { legL, legR, armL, armR, kneeL: legL.userData.knee, kneeR: legR.userData.knee };
   growHair(0);
 }
 

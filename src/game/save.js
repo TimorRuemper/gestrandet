@@ -2,6 +2,7 @@
 // Neu: wn (Anzahl der Inselobjekte) im Stand. Ändert sich die Weltgenerierung je, lehnt loadGame unpassende Stände ab,
 // statt Ressourcen an falsche Objekte zu hängen.
 import { $, store } from '../core/util.js';
+import { standPos } from './pose.js';
 import { SAVE, BEST, RESC } from '../config.js';
 import { H } from '../world/terrain.js';
 import { E, SPAWN } from '../world/generate.js';
@@ -22,7 +23,7 @@ import { cancelPlace } from '../ui/place.js';
 
 const b64=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
 const unb64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
-export function saveGame(silent){if(!S||S.dead)return;S.raftAt=raftIndex();S.px=player.position.x;S.pz=player.position.z;const data={v:2,wn:E.length,S,mod:[...modSet].map(i=>[i,E[i].res]),bv:2,st:structs.map(s=>({t:s.t,x:s.x,z:s.z,rot:s.rot,stage:s.stage,got:s.got,th:s.th,fuel:s.fuel,burning:s.burning,caught:s.caught,water:s.water,fish:s.fish,inv:s.inv,fresh:s.fresh,gb:s.gb,bq:s.bq,hp:s.hp})),ex:b64(explored)};const ok=store.set(SAVE,JSON.stringify(data));if(silent==='q')return ok;if(!silent)toast(ok?'Gespeichert.':'Speichern ist in diesem Browser nicht möglich.');else if(ok)toast('Der Morgen dämmert. Automatisch gespeichert.');return ok}
+export function saveGame(silent){if(!S||S.dead)return;S.raftAt=raftIndex();S.px=standPos().x;S.pz=standPos().z;const data={v:2,wn:E.length,S,mod:[...modSet].map(i=>[i,E[i].res]),bv:2,st:structs.map(s=>({t:s.t,x:s.x,z:s.z,rot:s.rot,stage:s.stage,got:s.got,th:s.th,fuel:s.fuel,burning:s.burning,caught:s.caught,water:s.water,fish:s.fish,inv:s.inv,fresh:s.fresh,gb:s.gb,bq:s.bq,hp:s.hp})),ex:b64(explored)};const ok=store.set(SAVE,JSON.stringify(data));if(silent==='q')return ok;if(!silent)toast(ok?'Gespeichert.':'Speichern ist in diesem Browser nicht möglich.');else if(ok)toast('Der Morgen dämmert. Automatisch gespeichert.');return ok}
 // Stände vor dem 2.12.2026 (ohne bv): Biegsame Äste werden zu Ästen, die Feuerstelle hatte einen Abschnitt
 // (Steinkreis mit Ästen), jetzt zwei (Äste, dann Steinkreis). Unbekanntes fliegt aus dem Inventar.
 function migrate(d){const fix=inv=>{if(!inv)return;if(inv.biegeast){inv.ast=(inv.ast||0)+inv.biegeast;delete inv.biegeast}for(const k of Object.keys(inv))if(!IT[k])delete inv[k]};

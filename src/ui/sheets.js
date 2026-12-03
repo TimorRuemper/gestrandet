@@ -2,14 +2,15 @@
 import { $, store } from '../core/util.js';
 import { BEST, SAVE } from '../config.js';
 import { ET } from '../world/types.js';
-import { S, G, SPEEDS, have, take, give, wt, cap, hourOf, invN } from '../game/state.js';
+import { S, G, ENV, SPEEDS, have, take, give, wt, cap, hourOf, invN } from '../game/state.js';
 import { IT, CONT, RECIPES, lifeOf, whereFrom } from '../game/items.js';
 import { takeFresh, putFresh, syncFresh, hoursLeft } from '../game/fresh.js';
 import { SD, useOf, baseReq } from '../game/structures.js';
 import { dropItem, pileName } from '../game/drops.js';
 import { player } from '../game/player.js';
-import { ACTS, structActs, startAction } from '../game/actions.js';
-import { bedHere, underRoof, fmtDur, infect } from '../game/simulate.js';
+import { ACTS, structActs, startAction, startRest } from '../game/actions.js';
+import { lieOn, onGround, REST_LIE, REST_GROUND } from '../game/pose.js';
+import { bedOf, underRoof, fmtDur, infect } from '../game/simulate.js';
 import { saveGame, loadGame, newGame, exportSave, importSave } from '../game/save.js';
 import { toast } from './hud.js';
 import { openRadial, closeRadial, MAX_RADIAL } from './radial.js';
@@ -55,8 +56,15 @@ const minOf=t=>SD[t].stages.slice(0,useOf(t)).reduce((a,st)=>a+st.min,0);
 const statOf=d=>d.stab?' · Stabilität '+d.stab+(d.dicht?', Dichtheit '+d.dicht+' %':''):'';
 export function openBuild(){openSheet('Bauen','Platz abstecken: Der Bau steht dann als Bauplan da. Antippen und Material einlegen, sobald du es hast. Was in 6 m Umkreis am Boden liegt, zählt mit.',grouped(BUILD_GROUPS,Object.entries(SD).filter(([t])=>t!=='signal'||S.mode==='rettung'),([t])=>t,([t,d])=>({label:d.n,sub:d.d+' · '+fmtDur0(minOf(t))+' Bauen'+statOf(d),req:baseReq(t),ok:true,btn:'Platzieren',run:()=>startPlace(t)})),'build')}
 const fmtDur0=m=>m<60?m+' min':fmt1(m/60).replace(',0','')+' Std.';
-export function openSleep(){const h=hourOf(S.t),toM=h<6.5?(6.5-h)*60:(24-h+6.5)*60,where=bedHere()?'Auf deinem Lager, gut geschützt.':underRoof()?'Unter einem Dach, auf dem Boden.':'Unter freiem Himmel. Nachts wird es kühl, Regen macht dich nass.';
-const sl=(label,min)=>({label,sub:where,min:Math.round(min),btn:fmt1(min/60)+' Std.',ok:true,run:()=>startAction(label,min,()=>toast('Du wachst auf.'),'sleep')});openSheet('Schlafen','Schlaf stellt Energie wieder her. Hunger und Durst laufen langsamer weiter.',[sl('Zwei Stunden ruhen',120),sl('Bis zum Morgen schlafen',Math.max(60,toM))],'sleep')}
+// Schlafen und Ausruhen (3.12.2026): Schlafen legt die Figur hin (aufs Lager, sonst auf den Boden). Ausruhen ohne Schlaf geht
+// im Sitzen auf dem Boden (langsamer als auf Hocker oder Stuhl) und im Liegen auf einem Lager.
+export function openSleep(){const h=hourOf(S.t),toM=h<6.5?(6.5-h)*60:(24-h+6.5)*60,bed=bedOf(),where=bed?'Auf deinem Lager, gut geschützt.':underRoof()?'Unter einem Dach, auf dem Boden.':'Unter freiem Himmel. Nachts wird es kühl, Regen macht dich nass.';
+const wet=ENV.swim||!!G.raft,lie=()=>bed?lieOn(bed):onGround('lie');
+const sl=(label,min)=>({label,sub:where,min:Math.round(min),btn:fmt1(min/60)+' Std.',ok:!wet,why:'Nicht im Wasser.',run:()=>{startAction(label,min,()=>toast('Du wachst auf.'),'sleep');G.act.pose=lie()}});
+const rows=[{sec:'Schlafen'},sl('Zwei Stunden ruhen',120),sl('Bis zum Morgen schlafen',Math.max(60,toM)),{sec:'Ausruhen ohne Schlaf'}];
+if(bed)for(const m of[30,60])rows.push({label:'Hinlegen und ausruhen',sub:'Auf dem Lager, ohne zu schlafen',btn:m+' min',min:m,ok:true,run:()=>startRest('Liegst und ruhst',m,REST_LIE,lieOn(bed))});
+for(const m of[30,60])rows.push({label:'Auf den Boden setzen',sub:'Langsamer als auf Hocker oder Stuhl',btn:m+' min',min:m,ok:!wet,why:'Nicht im Wasser.',run:()=>startRest('Sitzt und ruhst',m,REST_GROUND,onGround())});
+openSheet('Schlafen und Ausruhen','Schlaf stellt Energie am schnellsten wieder her. Hunger und Durst laufen langsamer weiter.',rows,'sleep')}
 export function openMenu(){const b=+store.get(BEST)||0;openSheet('Menü',(S.mode==='rettung'?'Ziel: gerettet werden. ':'Ziel: überleben. ')+'Bester Lauf: '+(b?fmtDur(b):'noch keiner'),[{label:'Spiel speichern',sub:'In diesem Browser',ok:true,btn:'Speichern',run:()=>{saveGame();closeSheet()}},{label:'Zeitfluss ändern',sub:'Aktuell: '+SPEEDS.find(s=>s[0]===G.speed)[1],ok:true,btn:'Ändern',run:()=>setPause(true)},{label:'Letzten Stand laden',ok:!!store.get(SAVE),btn:'Laden',run:()=>{closeSheet();loadGame()}},{label:'Spielstand exportieren',sub:'Als Datei sichern, für ein anderes Gerät oder einen anderen Browser',ok:true,btn:'Export',run:exportSave},{label:'Spielstand importieren',sub:'Auch aus dem alten Prototyp. Ersetzt den aktuellen Lauf.',ok:true,btn:'Import',run:importSave},{label:'Neues Spiel',sub:'Der aktuelle Lauf geht verloren',ok:true,btn:'Neu',run:()=>{closeSheet();newGame()}}],'menu')}
 export function openStore(s){const rows=[{sec:'In der Tasche'}];for(const k of Object.keys(S.inv))if(k!=='messer')rows.push({label:IT[k].n+'  ×'+S.inv[k],ok:true,btn:'Ablegen',run:()=>{const n=S.inv[k],tm=(S.fresh[k]||[]).slice();take({[k]:n});s.inv[k]=(s.inv[k]||0)+n;s.fresh=s.fresh||{};putFresh(s.fresh,k,tm);openStore(s)}});
 rows.push({sec:'In der Ablage'});for(const k of Object.keys(s.inv))rows.push({label:IT[k].n+'  ×'+s.inv[k],ok:true,btn:'Nehmen',run:()=>{const n=s.inv[k],tm=takeFresh(s.fresh||{},k,n);S.inv[k]=(S.inv[k]||0)+n;putFresh(S.fresh,k,tm);syncFresh(S.fresh,S.inv,S.t,lifeOf);delete s.inv[k];openStore(s)}});

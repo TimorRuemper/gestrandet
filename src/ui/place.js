@@ -19,7 +19,9 @@ if(def.water===2){if(!(h<-.3&&h>-2.5)||inCrater(x,z))return'Ein Floß baust du i
 else if(def.water){if(!((h<-.1&&h>-1.3)||streamDist(x,z)<2.2))return'Eine Reuse gehört ins flache Wasser von Lagune oder Bach.'}
 else{if(h<.4||inCrater(x,z)&&h<LAKE_Y+.5)return'Zu nass hier.';if(slopeAt(x,z)>.38)return'Der Boden ist zu steil.'}
 if(near(x,z,def.r+2.5,e=>(blkR(e)>0&&Math.hypot(e.x-x,e.z-z)<def.r+blkR(e)+.2)||(e.t==='brush'&&e.res.dense>0&&Math.hypot(e.x-x,e.z-z)<def.r+1.8)).length)return'Pflanzen oder Felsen im Weg. Erst freischlagen oder woanders bauen.';
-if(structs.some(s=>dist(s,{x,z})<SD[s.t].r+def.r))return'Zu nah an einem anderen Bau.';return''}
+// Liegestatt und Sitzmöbel dürfen in einen Unterstand (Notdach, Unterstand, Blockhütte), solange er steht.
+if(structs.some(s=>dist(s,{x,z})<SD[s.t].r+def.r&&!(def.furn&&SHELTER(s)&&dist(s,{x,z})<SD[s.t].ri)))return'Zu nah an einem anderen Bau.';return''}
+export const SHELTER=s=>!!(SD[s.t].ri&&!SD[s.t].floor&&s.stage>=1);
 $('#pl-rot').onclick=()=>{if(G.placing)G.placing.rot+=Math.PI/4};$('#pl-x').onclick=cancelPlace;
 $('#pl-ok').onclick=()=>{if(!G.placing||G.placing.why)return;const s=makeStruct({t:G.placing.t,x:G.placing.x,z:G.placing.z,rot:G.placing.rot,stage:0});cancelPlace();toast('Bauplatz abgesteckt.');openObj(s)};
 

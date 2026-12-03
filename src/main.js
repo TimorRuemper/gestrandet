@@ -5,7 +5,6 @@ import { SAVE, BEST, AUTO } from './config.js';
 import { initRenderer, setupPost, resize, renderer, isWebGPU, scene, camera, pipeline } from './render/renderer.js';
 import { buildTextures, loadPhotos } from './render/textures.js';
 import { RAYS } from './render/godrays.js';
-import { buildTextures } from './render/textures.js';
 import { initMaterials } from './render/materials.js';
 import { buildTemplates, TPL } from './render/templates.js';
 import { indexEntities, updChunks, buildChunk, chunkOf, chunks, rebuildAll, buildFar } from './render/chunks.js';
